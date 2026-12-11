@@ -3,39 +3,68 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>repo-replay</title>
-  <meta name="description" content="Replay past commits from a git repository across coding agents, models, instruction files, and tool setups in isolated copies, then compare the results in one HTML report." />
+  <title>repo-replay — Rewind a git repo and compare coding agents side by side</title>
+  <meta name="description" content="Rewind a git repository to right before a past change, run different coding agents or AGENTS.md files on the same task in sealed copies, and compare what each one actually did." />
   <style>
     :root {
-      --bg: #0c1017;
-      --card: #131924;
-      --card-2: #0f141e;
-      --border: #232d40;
-      --border-strong: #32405a;
-      --fg: #e6edf5;
-      --muted: #93a1b5;
-      --accent: #38bdf8;
-      --green: #34d399;
+      color-scheme: dark;
+      --bg: #0b0f17;
+      --surface: #111722;
+      --surface-2: #161e2d;
+      --surface-3: #0d121c;
+      --border: #232f44;
+      --border-strong: #364766;
+      --fg: #e7edf5;
+      --fg-2: #cbd5e1;
+      --muted: #8d9cb2;
+      --dim: #7d8da6;
+      --pin-fg: #0b0f17;
+      --blue: #38bdf8;
+      --search: #60a5fa;
       --purple: #a78bfa;
-      --orange: #fb923c;
+      --green: #34d399;
+      --emerald: #10b981;
+      --teal: #14b8a6;
+      --orange: #f97316;
+      --gold: #eab308;
+      --violet: #c084fc;
       --red: #f87171;
+      --slate: #94a3b8;
+      --arrow: #64748b;
       --code-bg: #090d14;
+      --code-border: #1d283b;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
     }
     html[data-theme="light"] {
-      --bg: #f7f9fc;
-      --card: #ffffff;
-      --card-2: #f1f5f9;
-      --border: #dce3ee;
-      --border-strong: #bcc8db;
-      --fg: #111827;
-      --muted: #4b5563;
-      --accent: #0284c7;
-      --green: #059669;
+      color-scheme: light;
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --surface-3: #e8eef6;
+      --border: #d5deeb;
+      --border-strong: #b4c2d6;
+      --fg: #0f172a;
+      --fg-2: #334155;
+      --muted: #4e5d73;
+      --dim: #5b6b82;
+      --pin-fg: #ffffff;
+      --blue: #0369a1;
+      --search: #2563eb;
       --purple: #7c3aed;
-      --orange: #c2410c;
-      --red: #dc2626;
+      --green: #047857;
+      --emerald: #047857;
+      --teal: #0f766e;
+      --orange: #9a3412;
+      --gold: #854d0e;
+      --violet: #9333ea;
+      --red: #b91c1c;
+      --slate: #64748b;
+      --arrow: #788aa3;
       --code-bg: #0f172a;
+      --code-border: #1e293b;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
     }
+
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
@@ -43,19 +72,21 @@
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--fg);
-      line-height: 1.55;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
-    a { color: var(--accent); text-decoration: none; }
+    a { color: var(--blue); text-decoration: none; }
     a:hover { text-decoration: underline; }
     code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-    code { font-size: 0.9em; }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+    code { font-size: 0.89em; }
 
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Sticky slim nav */
     nav {
       position: sticky;
       top: 0;
-      z-index: 40;
+      z-index: 50;
       background: color-mix(in srgb, var(--bg) 90%, transparent);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
@@ -64,113 +95,331 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      min-height: 54px;
+      gap: 14px;
+      min-height: 48px;
     }
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       font-weight: 700;
-      font-size: 15px;
+      font-size: 14.5px;
       color: var(--fg);
-      font-family: ui-monospace, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: -0.01em;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 22%, transparent);
     }
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 15px;
       font-size: 13px;
     }
     .nav-links a { color: var(--muted); }
     .nav-links a:hover { color: var(--fg); text-decoration: none; }
+
     .btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 12px;
-      border-radius: 7px;
-      font-size: 13px;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 12.5px;
       font-weight: 500;
       border: 1px solid var(--border);
-      background: var(--card);
+      background: var(--surface);
       color: var(--fg);
       cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
     .btn:hover { border-color: var(--border-strong); text-decoration: none; }
     .nav-links a.btn { color: var(--fg); }
 
+    /* Compact Header */
     header {
-      padding: 40px 0 26px;
+      padding: 24px 0 18px;
       border-bottom: 1px solid var(--border);
     }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
     h1 {
-      margin: 0 0 10px;
-      font-size: clamp(26px, 3.6vw, 36px);
+      margin: 0;
+      font-size: clamp(24px, 3vw, 30px);
       line-height: 1.15;
       letter-spacing: -0.02em;
-      font-family: ui-monospace, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     .lead {
-      margin: 0 0 18px;
-      font-size: 16px;
-      color: var(--muted);
-      max-width: 780px;
+      margin: 0 0 14px;
+      font-size: 15.5px;
+      color: var(--fg-2);
+      max-width: 820px;
+      line-height: 1.5;
+    }
+    .lead code {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: var(--fg);
     }
     .meta-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
     }
     .install-box {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 10px;
-      border-radius: 7px;
-      background: var(--card);
+      padding: 5px 9px;
+      border-radius: 6px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      font-family: ui-monospace, monospace;
-      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
       color: var(--fg);
+      max-width: 100%;
+    }
+    .install-box code {
+      min-width: 0;
+      overflow-x: auto;
+      white-space: nowrap;
     }
     .copy-btn {
-      background: var(--card-2);
+      background: var(--surface-2);
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 5px;
       padding: 2px 8px;
-      font-size: 12px;
+      font-size: 11.5px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
       cursor: pointer;
+      flex-shrink: 0;
     }
-    .copy-btn:hover { color: var(--fg); border-color: var(--accent); }
+    .copy-btn:hover { color: var(--fg); border-color: var(--blue); }
 
-    section { padding: 34px 0; border-bottom: 1px solid var(--border); }
+    /* Sections */
+    section {
+      padding: 26px 0 30px;
+      border-bottom: 1px solid var(--border);
+    }
     section:last-of-type { border-bottom: 0; }
     .sec-head {
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 10px;
+      margin-bottom: 12px;
     }
     h2 {
       margin: 0;
-      font-size: 20px;
+      font-size: 18.5px;
       letter-spacing: -0.015em;
+      font-weight: 650;
     }
-    .sec-note { margin: 4px 0 14px; color: var(--muted); font-size: 14px; max-width: 800px; }
+    h2 code { word-spacing: -0.15em; }
+    .sec-sub {
+      margin: -4px 0 14px;
+      color: var(--muted);
+      font-size: 13.5px;
+      max-width: 840px;
+    }
 
-    /* Embedded report */
+    /* Step / Tab pills */
+    .pill-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .pill-btn {
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .pill-btn:hover { color: var(--fg); border-color: var(--border-strong); }
+    .pill-btn.active {
+      border-color: var(--blue);
+      color: var(--fg);
+      background: color-mix(in srgb, var(--blue) 12%, var(--surface));
+    }
+
+    /* Diagram frames */
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .diagram-scroll {
+      overflow-x: auto;
+      padding: 12px 12px 10px;
+    }
+    .diagram-scroll svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .svg-flow { min-width: 900px; }
+    .svg-iso { min-width: 820px; }
+    .svg-anatomy { min-width: 900px; }
+    .svg-cli { min-width: 780px; }
+
+    .diagram-caption {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 13px;
+      color: var(--fg-2);
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .cap-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--blue);
+      flex-shrink: 0;
+    }
+
+    /* Flow stage interactive focus */
+    .stage-group {
+      cursor: pointer;
+      transition: opacity 0.18s ease;
+    }
+    .stage-group .stage-outline {
+      transition: stroke 0.18s ease, stroke-width 0.18s ease;
+    }
+    .flow-svg[data-focus="1"] .stage-group:not([data-stage="1"]),
+    .flow-svg[data-focus="2"] .stage-group:not([data-stage="2"]),
+    .flow-svg[data-focus="3"] .stage-group:not([data-stage="3"]),
+    .flow-svg[data-focus="4"] .stage-group:not([data-stage="4"]) {
+      opacity: 0.34;
+    }
+    .flow-svg[data-focus="1"] .stage-group[data-stage="1"] .stage-outline { stroke: var(--blue); stroke-width: 2; }
+    .flow-svg[data-focus="2"] .stage-group[data-stage="2"] .stage-outline { stroke: var(--purple); stroke-width: 2; }
+    .flow-svg[data-focus="3"] .stage-group[data-stage="3"] .stage-outline { stroke: var(--green); stroke-width: 2; }
+    .flow-svg[data-focus="4"] .stage-group[data-stage="4"] .stage-outline { stroke: var(--teal); stroke-width: 2; }
+
+    /* Isolation tab panels */
+    .iso-panel { display: none; }
+    .iso-panel.active { display: block; }
+
+    /* Anatomy key + lane legend */
+    .lane-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .lane-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .lane-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .pin-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .pin-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .pin-card:hover,
+    .pin-card.active {
+      border-color: var(--blue);
+      background: color-mix(in srgb, var(--blue) 7%, var(--surface));
+    }
+    .pin-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--fg);
+    }
+    .pin-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--pin-fg);
+      flex-shrink: 0;
+    }
+    .pin-card p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .anatomy-pin {
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .anatomy-svg[data-pin="1"] .anatomy-pin:not([data-pin="1"]),
+    .anatomy-svg[data-pin="2"] .anatomy-pin:not([data-pin="2"]),
+    .anatomy-svg[data-pin="3"] .anatomy-pin:not([data-pin="3"]),
+    .anatomy-svg[data-pin="4"] .anatomy-pin:not([data-pin="4"]),
+    .anatomy-svg[data-pin="5"] .anatomy-pin:not([data-pin="5"]) {
+      opacity: 0.35;
+    }
+
+    /* Embedded live report */
     .report-shell {
       border: 1px solid var(--border-strong);
       border-radius: 10px;
       overflow: hidden;
-      background: var(--card);
+      background: var(--surface);
+      box-shadow: var(--shadow);
     }
     .report-bar {
       display: flex;
@@ -179,129 +428,101 @@
       justify-content: space-between;
       gap: 10px;
       padding: 8px 14px;
-      background: var(--card-2);
+      background: var(--surface-2);
       border-bottom: 1px solid var(--border);
-      font-size: 12.5px;
-      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       color: var(--muted);
     }
     .report-frame {
       width: 100%;
-      height: 720px;
+      height: 740px;
       border: 0;
       display: block;
-      background: #0b0f17;
-    }
-
-    /* Diagram */
-    .diagram-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      overflow-x: auto;
-      margin-bottom: 18px;
-    }
-    .diagram-box svg { width: 100%; min-width: 740px; display: block; }
-
-    /* Plain two-column mechanics list */
-    .mech-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-    .mech {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px 18px;
-    }
-    .mech h3 {
-      margin: 0 0 6px;
-      font-size: 15px;
-      font-weight: 600;
-    }
-    .mech p {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--muted);
+      background: var(--surface);
     }
 
     /* Code tabs */
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .tab-btn {
-      padding: 6px 12px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--muted);
-      font-size: 13px;
-      font-family: ui-monospace, monospace;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      border-color: var(--accent);
-      color: var(--fg);
-      background: var(--card-2);
-    }
     .code-panel {
       background: var(--code-bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
+      margin-bottom: 24px;
     }
     .code-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 14px;
-      border-bottom: 1px solid #1e293b;
+      padding: 7px 14px;
+      border-bottom: 1px solid var(--code-border);
       font-size: 12px;
-      font-family: ui-monospace, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       color: #94a3b8;
+    }
+    .code-head .copy-btn {
+      background: #1e293b;
+      color: #cbd5e1;
+      border-color: #334155;
+    }
+    .code-head .copy-btn:hover {
+      color: #f8fafc;
+      border-color: #38bdf8;
     }
     .code-panel pre {
       margin: 0;
-      padding: 14px 16px;
-      font-size: 12.8px;
+      padding: 13px 16px;
+      font-size: 12.5px;
       line-height: 1.55;
       overflow-x: auto;
       color: #e2e8f0;
     }
 
-    /* Tables */
+    /* Reference tables */
+    .ref-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+    .ref-grid > * { min-width: 0; }
+    .subhead {
+      margin: 0 0 10px;
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
     .table-wrap {
       overflow-x: auto;
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.5px;
-      min-width: 640px;
+      font-size: 13px;
+      min-width: 620px;
     }
     th, td {
       text-align: left;
-      padding: 10px 14px;
+      padding: 9px 13px;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
     }
     th {
-      font-size: 12px;
-      font-family: ui-monospace, monospace;
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       color: var(--muted);
-      background: var(--card-2);
+      background: var(--surface-2);
       font-weight: 600;
     }
     tr:last-child td { border-bottom: 0; }
     td.muted { color: var(--muted); }
 
     footer {
-      padding: 24px 0 38px;
+      padding: 22px 0 34px;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 12.5px;
     }
     .foot-inner {
       display: flex;
@@ -311,9 +532,12 @@
       gap: 12px;
     }
 
-    @media (max-width: 820px) {
-      .mech-grid { grid-template-columns: 1fr; }
+    @media (max-width: 980px) {
+      .pin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
       .nav-links a.hide-sm { display: none; }
+      .pin-grid { grid-template-columns: minmax(0, 1fr); }
       .report-frame { height: 600px; }
     }
   </style>
@@ -321,14 +545,14 @@
 <body>
   <nav>
     <div class="wrap nav-inner">
-      <a class="brand" href="#top">repo-replay</a>
+      <a class="brand" href="#top"><span class="brand-dot" aria-hidden="true"></span>repo-replay</a>
       <div class="nav-links">
-        <a class="hide-sm" href="#report">Report output</a>
-        <a class="hide-sm" href="#how">How it works</a>
-        <a class="hide-sm" href="#usage">Usage</a>
-        <a class="hide-sm" href="#cli">Commands</a>
-        <a class="hide-sm" href="#adapters">Adapters</a>
-        <button id="themeBtn" class="btn" type="button">Light</button>
+        <a class="hide-sm" href="#flow">Flow</a>
+        <a class="hide-sm" href="#isolation">Isolation</a>
+        <a class="hide-sm" href="#anatomy">Reading a report</a>
+        <a class="hide-sm" href="#report">Live demo</a>
+        <a class="hide-sm" href="#commands">Commands</a>
+        <button id="themeBtn" class="btn" type="button" aria-label="Toggle color theme">Light</button>
         <a class="btn" href="https://github.com/derekbreden/repo-replay">GitHub</a>
       </div>
     </div>
@@ -336,36 +560,824 @@
 
   <header id="top">
     <div class="wrap">
-      <h1>repo-replay</h1>
+      <div class="hero-top">
+        <h1>repo-replay</h1>
+      </div>
       <p class="lead">
-        A zero-dependency Python 3.11+ CLI and library that replays past commits from a git repository
-        across different coding agents, models, instruction files, and tool setups inside isolated copies,
-        grades each run, and writes a single offline HTML comparison report.
+        Rewind a git repository to right before a past change, run different coding agents or <code>AGENTS.md</code>
+        files on the same task in sealed copies, and compare what each one actually did.
       </p>
       <div class="meta-row">
         <span class="install-box">
           <code id="installCmd">uv tool install git+https://github.com/derekbreden/repo-replay.git</code>
           <button class="copy-btn" type="button" data-copy="installCmd">Copy</button>
         </span>
-        <a class="btn" href="./demo-report.html">Open sample report ↗</a>
+        <a class="btn" href="#report">Jump to live report ↓</a>
         <span>Python 3.11+ · stdlib only · MIT</span>
       </div>
     </div>
   </header>
 
+  <!-- VISUAL 1: ABOVE THE FOLD 4-STEP FLOW CHART -->
+  <section id="flow">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>What <code>repo-replay</code> does</h2>
+        <div class="pill-strip" id="flowTabs" style="margin-bottom:0;">
+          <button class="pill-btn active" type="button" data-focus="all">Overview</button>
+          <button class="pill-btn" type="button" data-focus="1">1. Rewind</button>
+          <button class="pill-btn" type="button" data-focus="2">2. Clone &amp; seal</button>
+          <button class="pill-btn" type="button" data-focus="3">3. Run N variants</button>
+          <button class="pill-btn" type="button" data-focus="4">4. Compare</button>
+        </div>
+      </div>
+
+      <div class="diagram-card">
+        <div class="diagram-scroll">
+          <svg id="flowSvg" class="svg-flow flow-svg" data-focus="all" viewBox="0 0 1084 350" role="img" aria-label="Four-stage repo-replay workflow: rewind past commit, seal isolated copies, run variants on the same prompt, compare results in report.html">
+            <defs>
+              <marker id="arr-flow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="var(--arrow)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </marker>
+            </defs>
+
+            <!-- Connectors: Stage 1 -> Stage 2 (1-to-3 fan-out) -->
+            <path d="M246,180 C255,180 254,122 262,122" fill="none" stroke="var(--arrow)" stroke-width="1.5" marker-end="url(#arr-flow)" />
+            <line x1="246" y1="180" x2="262" y2="180" stroke="var(--arrow)" stroke-width="1.5" marker-end="url(#arr-flow)" />
+            <path d="M246,180 C255,180 254,238 262,238" fill="none" stroke="var(--arrow)" stroke-width="1.5" marker-end="url(#arr-flow)" />
+
+            <!-- Connectors: Stage 2 -> Stage 3 (3 parallel) -->
+            <line x1="512" y1="122" x2="528" y2="122" stroke="var(--arrow)" stroke-width="1.5" marker-end="url(#arr-flow)" />
+            <line x1="512" y1="180" x2="528" y2="180" stroke="var(--arrow)" stroke-width="1.5" marker-end="url(#arr-flow)" />
+            <line x1="512" y1="238" x2="528" y2="238" stroke="var(--arrow)" stroke-width="1.5" marker-end="url(#arr-flow)" />
+
+            <!-- Connectors: Stage 3 -> Stage 4 (3-to-1 merge) -->
+            <path d="M860,122 C867,122 864,180 868,180" fill="none" stroke="var(--arrow)" stroke-width="1.5" />
+            <line x1="860" y1="180" x2="876" y2="180" stroke="var(--arrow)" stroke-width="1.5" marker-end="url(#arr-flow)" />
+            <path d="M860,238 C867,238 864,180 868,180" fill="none" stroke="var(--arrow)" stroke-width="1.5" />
+
+            <!-- STAGE 1: PICK A PAST COMMIT -->
+            <g class="stage-group" data-stage="1">
+              <rect class="stage-outline" x="8" y="10" width="238" height="330" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+              <text x="20" y="33" fill="var(--blue)" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">1 · YOUR REPO</text>
+              <text x="20" y="54" fill="var(--fg)" font-size="15" font-weight="650">Pick a past commit</text>
+              <text x="20" y="72" fill="var(--muted)" font-size="11.5">Rewind to right before a fix</text>
+
+              <!-- Stripped future zone -->
+              <rect x="148" y="116" width="88" height="96" rx="6" fill="var(--red)" fill-opacity="0.07" stroke="var(--red)" stroke-opacity="0.32" stroke-dasharray="4 3" />
+
+              <!-- Commit timeline lines -->
+              <line x1="32" y1="158" x2="144" y2="158" stroke="var(--border-strong)" stroke-width="2" />
+              <line x1="150" y1="158" x2="222" y2="158" stroke="var(--red)" stroke-opacity="0.45" stroke-width="1.8" stroke-dasharray="4 3" />
+
+              <!-- Commit Mon -->
+              <circle cx="34" cy="158" r="5" fill="var(--muted)" />
+              <text x="34" y="181" text-anchor="middle" fill="var(--muted)" font-size="11.5">Mon</text>
+
+              <!-- Commit Tue -->
+              <circle cx="74" cy="158" r="5" fill="var(--muted)" />
+              <text x="74" y="181" text-anchor="middle" fill="var(--muted)" font-size="11.5">Tue</text>
+
+              <!-- Commit Wed (selected base_commit) -->
+              <text x="114" y="138" text-anchor="middle" fill="var(--blue)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cbd6df1d</text>
+              <circle cx="114" cy="158" r="9" fill="var(--blue)" fill-opacity="0.16" stroke="var(--blue)" stroke-width="1.8" />
+              <circle cx="114" cy="158" r="4.2" fill="var(--blue)" />
+              <text x="114" y="181" text-anchor="middle" fill="var(--fg)" font-size="11.5" font-weight="650">Wed</text>
+              <text x="114" y="197" text-anchor="middle" fill="var(--muted)" font-size="11.5">(bug)</text>
+
+              <!-- Vertical dashed red TIME WALL -->
+              <line x1="146" y1="112" x2="146" y2="218" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 3" />
+              <rect x="99" y="88" width="94" height="22" rx="11" fill="var(--red)" fill-opacity="0.14" stroke="var(--red)" stroke-opacity="0.7" />
+              <text x="146" y="103" text-anchor="middle" fill="var(--red)" font-size="11.5" font-weight="700">✂ TIME WALL</text>
+
+              <!-- Future commit Thu -->
+              <g>
+                <line x1="170" y1="154" x2="178" y2="162" stroke="var(--red)" stroke-width="2" stroke-linecap="round" />
+                <line x1="178" y1="154" x2="170" y2="162" stroke="var(--red)" stroke-width="2" stroke-linecap="round" />
+                <text x="174" y="181" text-anchor="middle" fill="var(--dim)" font-size="11.5">Thu</text>
+                <text x="174" y="197" text-anchor="middle" fill="var(--dim)" font-size="11.5">fix</text>
+              </g>
+
+              <!-- Future commit Fri -->
+              <g>
+                <line x1="208" y1="154" x2="216" y2="162" stroke="var(--red)" stroke-width="2" stroke-linecap="round" />
+                <line x1="216" y1="154" x2="208" y2="162" stroke="var(--red)" stroke-width="2" stroke-linecap="round" />
+                <text x="212" y="181" text-anchor="middle" fill="var(--dim)" font-size="11.5">Fri</text>
+                <text x="212" y="197" text-anchor="middle" fill="var(--dim)" font-size="11.5">notes</text>
+              </g>
+
+              <!-- Callout under wall -->
+              <rect x="18" y="226" width="218" height="48" rx="7" fill="var(--red)" fill-opacity="0.08" stroke="var(--red)" stroke-opacity="0.35" />
+              <text x="127" y="246" text-anchor="middle" fill="var(--red)" font-size="12" font-weight="650">Everything after Wed</text>
+              <text x="127" y="264" text-anchor="middle" fill="var(--muted)" font-size="11.5">is stripped out.</text>
+
+              <!-- Bottom note -->
+              <rect x="18" y="286" width="218" height="36" rx="7" fill="var(--surface-2)" stroke="var(--border)" />
+              <text x="127" y="308" text-anchor="middle" fill="var(--muted)" font-size="11.5">Only commits ≤ cbd6df1d packed</text>
+            </g>
+
+            <!-- STAGE 2: SEAL N COPIES -->
+            <g class="stage-group" data-stage="2">
+              <rect class="stage-outline" x="264" y="10" width="248" height="330" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+              <text x="276" y="33" fill="var(--purple)" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">2 · ISOLATED SLOTS</text>
+              <text x="276" y="54" fill="var(--fg)" font-size="15" font-weight="650">Seal N copies</text>
+              <text x="276" y="72" fill="var(--muted)" font-size="11.5">Fresh clones + fast CoW build caches</text>
+
+              <!-- Sandbox boundary -->
+              <rect x="274" y="86" width="228" height="188" rx="9" fill="var(--purple)" fill-opacity="0.04" stroke="var(--purple)" stroke-opacity="0.48" stroke-dasharray="5 3" />
+
+              <!-- Slot A -->
+              <rect x="282" y="98" width="212" height="48" rx="7" fill="var(--surface-2)" stroke="var(--border)" />
+              <rect x="282" y="98" width="4" height="48" rx="2" fill="var(--blue)" />
+              <text x="294" y="118" fill="var(--fg)" font-size="12" font-weight="650">Slot A · Baseline</text>
+              <text x="294" y="136" fill="var(--muted)" font-size="11.5">Current AGENTS.md</text>
+
+              <!-- Slot B -->
+              <rect x="282" y="156" width="212" height="48" rx="7" fill="var(--surface-2)" stroke="var(--border)" />
+              <rect x="282" y="156" width="4" height="48" rx="2" fill="var(--green)" />
+              <text x="294" y="176" fill="var(--fg)" font-size="12" font-weight="650">Slot B · Candidate</text>
+              <text x="294" y="194" fill="var(--muted)" font-size="11.5">Compact AGENTS.md</text>
+
+              <!-- Slot C -->
+              <rect x="282" y="214" width="212" height="48" rx="7" fill="var(--surface-2)" stroke="var(--border)" />
+              <rect x="282" y="214" width="4" height="48" rx="2" fill="var(--orange)" />
+              <text x="294" y="234" fill="var(--fg)" font-size="12" font-weight="650">Slot C · Alt model</text>
+              <text x="294" y="252" fill="var(--muted)" font-size="11.5">Blocks ask-user · auto-resumes</text>
+
+              <!-- Boundary guarantee label -->
+              <rect x="274" y="284" width="228" height="42" rx="7" fill="var(--surface-2)" stroke="var(--border)" />
+              <text x="388" y="301" text-anchor="middle" fill="var(--green)" font-size="11.5" font-weight="600">source repo untouched</text>
+              <text x="388" y="318" text-anchor="middle" fill="var(--muted)" font-size="11.5">push stays local · cost &amp; RAM caps</text>
+            </g>
+
+            <!-- STAGE 3: SAME PROMPT, REAL TOOLS -->
+            <g class="stage-group" data-stage="3">
+              <rect class="stage-outline" x="530" y="10" width="330" height="330" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+              <text x="542" y="33" fill="var(--green)" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">3 · TIMELINE RECORDED</text>
+              <text x="542" y="54" fill="var(--fg)" font-size="15" font-weight="650">Same prompt, real tools</text>
+              <text x="542" y="72" fill="var(--muted)" font-size="11.5">Every read, edit, test &amp; push logged</text>
+
+              <!-- Track A -->
+              <rect x="540" y="94" width="310" height="56" rx="7" fill="var(--surface-2)" stroke="var(--border)" />
+              <text x="550" y="111" fill="var(--fg)" font-size="11.5" font-weight="650">A · Current AGENTS.md</text>
+              <text x="840" y="111" text-anchor="end" fill="var(--muted)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">$1.48 · 1m46s</text>
+
+              <rect x="548" y="119" width="35" height="23" rx="4" fill="var(--blue)" fill-opacity="0.18" stroke="var(--blue)" stroke-opacity="0.7" />
+              <text x="565.5" y="134.5" text-anchor="middle" fill="var(--fg)" font-size="11.5">Read</text>
+              <rect x="586" y="119" width="44" height="23" rx="4" fill="var(--search)" fill-opacity="0.18" stroke="var(--search)" stroke-opacity="0.7" />
+              <text x="608" y="134.5" text-anchor="middle" fill="var(--fg)" font-size="11.5">Search</text>
+              <rect x="633" y="119" width="31" height="23" rx="4" fill="var(--green)" fill-opacity="0.18" stroke="var(--green)" stroke-opacity="0.7" />
+              <text x="648.5" y="134.5" text-anchor="middle" fill="var(--fg)" font-size="11.5">Edit</text>
+              <rect x="667" y="119" width="29" height="23" rx="4" fill="var(--red)" fill-opacity="0.2" stroke="var(--red)" stroke-opacity="0.8" />
+              <text x="681.5" y="134.5" text-anchor="middle" fill="var(--red)" font-size="11.5" font-weight="600">Fail</text>
+              <rect x="699" y="119" width="29" height="23" rx="4" fill="var(--red)" fill-opacity="0.2" stroke="var(--red)" stroke-opacity="0.8" />
+              <text x="713.5" y="134.5" text-anchor="middle" fill="var(--red)" font-size="11.5" font-weight="600">Fail</text>
+              <rect x="731" y="119" width="31" height="23" rx="4" fill="var(--green)" fill-opacity="0.18" stroke="var(--green)" stroke-opacity="0.7" />
+              <text x="746.5" y="134.5" text-anchor="middle" fill="var(--fg)" font-size="11.5">Edit</text>
+              <rect x="765" y="119" width="34" height="23" rx="4" fill="var(--emerald)" fill-opacity="0.2" stroke="var(--emerald)" stroke-opacity="0.8" />
+              <text x="782" y="134.5" text-anchor="middle" fill="var(--fg)" font-size="11.5">Pass</text>
+              <rect x="802" y="119" width="36" height="23" rx="4" fill="var(--teal)" fill-opacity="0.2" stroke="var(--teal)" stroke-opacity="0.8" />
+              <text x="820" y="134.5" text-anchor="middle" fill="var(--fg)" font-size="11.5">Push</text>
+
+              <!-- Track B -->
+              <rect x="540" y="156" width="310" height="56" rx="7" fill="var(--surface-2)" stroke="var(--border)" />
+              <text x="550" y="173" fill="var(--fg)" font-size="11.5" font-weight="650">B · Compact AGENTS.md</text>
+              <text x="840" y="173" text-anchor="end" fill="var(--green)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">$0.46 · 41s</text>
+
+              <rect x="548" y="181" width="35" height="23" rx="4" fill="var(--blue)" fill-opacity="0.18" stroke="var(--blue)" stroke-opacity="0.7" />
+              <text x="565.5" y="196.5" text-anchor="middle" fill="var(--fg)" font-size="11.5">Read</text>
+              <rect x="586" y="181" width="60" height="23" rx="4" fill="var(--purple)" fill-opacity="0.18" stroke="var(--purple)" stroke-opacity="0.7" />
+              <text x="616" y="196.5" text-anchor="middle" fill="var(--fg)" font-size="11.5">Mock API</text>
+              <rect x="649" y="181" width="33" height="23" rx="4" fill="var(--green)" fill-opacity="0.18" stroke="var(--green)" stroke-opacity="0.7" />
+              <text x="665.5" y="196.5" text-anchor="middle" fill="var(--fg)" font-size="11.5">Edit</text>
+              <rect x="685" y="181" width="35" height="23" rx="4" fill="var(--emerald)" fill-opacity="0.2" stroke="var(--emerald)" stroke-opacity="0.8" />
+              <text x="702.5" y="196.5" text-anchor="middle" fill="var(--fg)" font-size="11.5">Pass</text>
+              <rect x="723" y="181" width="36" height="23" rx="4" fill="var(--teal)" fill-opacity="0.2" stroke="var(--teal)" stroke-opacity="0.8" />
+              <text x="741" y="196.5" text-anchor="middle" fill="var(--fg)" font-size="11.5">Push</text>
+              <text x="770" y="196.5" fill="var(--green)" font-size="11.5" font-weight="600">2.6× faster</text>
+
+              <!-- Track C -->
+              <rect x="540" y="218" width="310" height="56" rx="7" fill="var(--surface-2)" stroke="var(--border)" />
+              <text x="550" y="235" fill="var(--fg)" font-size="11.5" font-weight="650">C · Alternate model</text>
+              <text x="840" y="235" text-anchor="end" fill="var(--muted)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">$0.57 · 46.6s</text>
+
+              <rect x="548" y="243" width="34" height="23" rx="4" fill="var(--blue)" fill-opacity="0.18" stroke="var(--blue)" stroke-opacity="0.7" />
+              <text x="565" y="258.5" text-anchor="middle" fill="var(--fg)" font-size="11.5">Read</text>
+              <rect x="585" y="243" width="51" height="23" rx="4" fill="var(--orange)" fill-opacity="0.2" stroke="var(--orange)" stroke-opacity="0.8" />
+              <text x="610.5" y="258.5" text-anchor="middle" fill="var(--fg)" font-size="11.5">Blocked</text>
+              <rect x="639" y="243" width="50" height="23" rx="4" fill="var(--gold)" fill-opacity="0.22" stroke="var(--gold)" stroke-opacity="0.85" />
+              <text x="664" y="258.5" text-anchor="middle" fill="var(--fg)" font-size="11.5">Resume</text>
+              <rect x="692" y="243" width="31" height="23" rx="4" fill="var(--green)" fill-opacity="0.18" stroke="var(--green)" stroke-opacity="0.7" />
+              <text x="707.5" y="258.5" text-anchor="middle" fill="var(--fg)" font-size="11.5">Edit</text>
+              <rect x="726" y="243" width="34" height="23" rx="4" fill="var(--emerald)" fill-opacity="0.2" stroke="var(--emerald)" stroke-opacity="0.8" />
+              <text x="743" y="258.5" text-anchor="middle" fill="var(--fg)" font-size="11.5">Pass</text>
+              <rect x="763" y="243" width="35" height="23" rx="4" fill="var(--teal)" fill-opacity="0.2" stroke="var(--teal)" stroke-opacity="0.8" />
+              <text x="780.5" y="258.5" text-anchor="middle" fill="var(--fg)" font-size="11.5">Push</text>
+              <text x="805" y="258.5" fill="var(--gold)" font-size="11.5" font-weight="600">Turn 2</text>
+
+              <!-- Summary footer -->
+              <rect x="540" y="286" width="310" height="36" rx="7" fill="var(--surface-2)" stroke="var(--border)" />
+              <text x="695" y="308" text-anchor="middle" fill="var(--muted)" font-size="11.5">Every tool call, error &amp; cost logged</text>
+            </g>
+
+            <!-- STAGE 4: COMPARE IN REPORT.HTML -->
+            <g class="stage-group" data-stage="4">
+              <rect class="stage-outline" x="878" y="10" width="198" height="330" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+              <text x="891" y="33" fill="var(--teal)" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">4 · WHAT YOU GET</text>
+              <text x="891" y="54" fill="var(--fg)" font-size="15" font-weight="650">Compare results</text>
+              <text x="891" y="72" fill="var(--muted)" font-size="11.5">In one offline report</text>
+
+              <rect x="889" y="94" width="176" height="56" rx="7" fill="var(--surface-2)" stroke="var(--border)" />
+              <text x="899" y="115" fill="var(--green)" font-size="12" font-weight="650">✓ Tests graded</text>
+              <text x="899" y="135" fill="var(--muted)" font-size="11.5">Old broken tests ignored</text>
+
+              <rect x="889" y="160" width="176" height="56" rx="7" fill="var(--surface-2)" stroke="var(--border)" />
+              <text x="899" y="181" fill="var(--blue)" font-size="12" font-weight="650">✓ Side-by-side diff</text>
+              <text x="899" y="201" fill="var(--muted)" font-size="11.5">Exact git diff per run</text>
+
+              <rect x="889" y="226" width="176" height="56" rx="7" fill="var(--surface-2)" stroke="var(--border)" />
+              <text x="899" y="247" fill="var(--purple)" font-size="12" font-weight="650">✓ Time &amp; $ audit</text>
+              <text x="899" y="267" fill="var(--muted)" font-size="11.5">Where time &amp; $ went</text>
+
+              <rect x="889" y="294" width="176" height="32" rx="7" fill="var(--green)" fill-opacity="0.12" stroke="var(--green)" stroke-opacity="0.55" />
+              <text x="977" y="314" text-anchor="middle" fill="var(--green)" font-size="12" font-weight="650" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">report.html</text>
+            </g>
+          </svg>
+        </div>
+        <div class="diagram-caption">
+          <span class="cap-tag" id="flowCapTag">OVERVIEW</span>
+          <span id="flowCapText">Pick any commit from your own git history, replay the task across agents or AGENTS.md variants in sealed copies, and inspect diffs, grades, and timelines in one offline HTML file. Click any stage above to focus.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISUAL 2: INTERACTIVE "WHY NOT JUST GIT CHECKOUT?" -->
+  <section id="isolation">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Why not just <code>git checkout</code>?</h2>
+      </div>
+      <p class="sec-sub">
+        Replaying a real task on a real repository breaks in five concrete ways unless future state, remotes,
+        baseline test failures, and runaway loops are isolated before the agent starts.
+      </p>
+
+      <div class="pill-strip" id="isoTabs">
+        <button class="pill-btn active" type="button" data-iso="git">1. Future git commits</button>
+        <button class="pill-btn" type="button" data-iso="memory">2. Future memory notes</button>
+        <button class="pill-btn" type="button" data-iso="push">3. Accidental push / dirty tree</button>
+        <button class="pill-btn" type="button" data-iso="tests">4. Pre-existing failing tests</button>
+        <button class="pill-btn" type="button" data-iso="loops">5. Pauses &amp; runaway loops</button>
+      </div>
+
+      <div class="diagram-card">
+        <div class="diagram-scroll">
+
+          <!-- TAB 1: FUTURE GIT COMMITS -->
+          <div class="iso-panel active" data-iso-panel="git">
+            <svg class="svg-iso" viewBox="0 0 1000 318" role="img" aria-label="Future git commits leak with git checkout versus verified absent with repo-replay">
+              <!-- Left: Without -->
+              <rect x="14" y="12" width="456" height="294" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+              <rect x="14" y="12" width="456" height="4" rx="2" fill="var(--red)" fill-opacity="0.75" />
+              <text x="34" y="39" fill="var(--red)" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">WITHOUT REPO-REPLAY</text>
+              <text x="34" y="61" fill="var(--fg)" font-size="14" font-weight="650" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">git checkout HEAD~1</text>
+
+              <!-- Shared .git/objects box -->
+              <rect x="34" y="76" width="416" height="114" rx="8" fill="var(--surface-2)" stroke="var(--border)" />
+              <text x="48" y="97" fill="var(--muted)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">.git/objects/ (still contains full repo history)</text>
+
+              <line x1="88" y1="130" x2="210" y2="130" stroke="var(--border-strong)" stroke-width="2" />
+              <line x1="210" y1="130" x2="310" y2="130" stroke="var(--red)" stroke-width="2" stroke-dasharray="4 3" />
+
+              <circle cx="88" cy="130" r="6" fill="var(--muted)" />
+              <text x="88" y="152" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">f701add</text>
+
+              <circle cx="210" cy="130" r="7" fill="var(--blue)" />
+              <text x="210" y="152" text-anchor="middle" fill="var(--fg)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cbd6df1d (HEAD)</text>
+
+              <rect x="296" y="110" width="140" height="44" rx="6" fill="var(--red)" fill-opacity="0.13" stroke="var(--red)" stroke-dasharray="4 2" />
+              <circle cx="316" cy="130" r="6" fill="var(--red)" />
+              <text x="330" y="128" fill="var(--red)" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ceab318e</text>
+              <text x="330" y="144" fill="var(--muted)" font-size="11.5">future fix</text>
+
+              <text x="48" y="177" fill="var(--muted)" font-size="11.5">Reachable via <tspan fill="var(--fg)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">git log --all</tspan>, <tspan fill="var(--fg)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">git reflog</tspan>, or <tspan fill="var(--fg)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">origin/main</tspan></text>
+
+              <!-- Leak terminal box -->
+              <rect x="34" y="204" width="416" height="84" rx="8" fill="var(--red)" fill-opacity="0.09" stroke="var(--red)" stroke-opacity="0.45" />
+              <text x="48" y="227" fill="var(--fg)" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">$ git show ceab318e</text>
+              <text x="48" y="248" fill="var(--muted)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">+ days = monthrange(start.year, start.month)[1]</text>
+              <text x="48" y="272" fill="var(--red)" font-size="11.5">An agent can inspect git history and copy the answer.</text>
+              <rect x="366" y="213" width="70" height="22" rx="11" fill="var(--red)" fill-opacity="0.2" stroke="var(--red)" />
+              <text x="401" y="228" text-anchor="middle" fill="var(--red)" font-size="11.5" font-weight="700">LEAKED</text>
+
+              <!-- Center VS badge -->
+              <line x1="500" y1="28" x2="500" y2="290" stroke="var(--border)" stroke-dasharray="4 4" />
+              <circle cx="500" cy="159" r="16" fill="var(--surface-2)" stroke="var(--border-strong)" />
+              <text x="500" y="163" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-weight="600">vs</text>
+
+              <!-- Right: With repo-replay -->
+              <rect x="530" y="12" width="456" height="294" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+              <rect x="530" y="12" width="456" height="4" rx="2" fill="var(--green)" fill-opacity="0.8" />
+              <text x="550" y="39" fill="var(--green)" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">WITH REPO-REPLAY</text>
+              <text x="550" y="61" fill="var(--fg)" font-size="13.5" font-weight="650" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">git pack-objects ≤ cbd6df1d → origin.git</text>
+
+              <!-- Fresh packed origin.git -->
+              <rect x="550" y="76" width="280" height="114" rx="8" fill="var(--surface-2)" stroke="var(--green)" stroke-opacity="0.55" />
+              <text x="564" y="97" fill="var(--green)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">slot/origin.git (fresh pack)</text>
+
+              <line x1="604" y1="130" x2="736" y2="130" stroke="var(--border-strong)" stroke-width="2" />
+              <circle cx="604" cy="130" r="6" fill="var(--muted)" />
+              <text x="604" y="152" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">f701add</text>
+
+              <circle cx="736" cy="130" r="7" fill="var(--blue)" />
+              <text x="736" y="152" text-anchor="middle" fill="var(--fg)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cbd6df1d (HEAD)</text>
+              <text x="564" y="177" fill="var(--muted)" font-size="11.5">Only ancestors of base_commit exist</text>
+
+              <!-- Red time wall + excluded commit outside -->
+              <line x1="844" y1="76" x2="844" y2="190" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 3" />
+              <rect x="856" y="102" width="110" height="62" rx="7" fill="var(--red)" fill-opacity="0.06" stroke="var(--red)" stroke-opacity="0.35" stroke-dasharray="4 3" />
+              <text x="911" y="125" text-anchor="middle" fill="var(--dim)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">✕ ceab318e</text>
+              <text x="911" y="145" text-anchor="middle" fill="var(--dim)" font-size="11.5">not in pack</text>
+
+              <!-- Green verification box -->
+              <rect x="550" y="204" width="416" height="84" rx="8" fill="var(--green)" fill-opacity="0.09" stroke="var(--green)" stroke-opacity="0.45" />
+              <text x="564" y="227" fill="var(--fg)" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">$ git cat-file -e ceab318e</text>
+              <text x="564" y="248" fill="var(--muted)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">fatal: Not a valid object name ceab318e</text>
+              <text x="564" y="272" fill="var(--green)" font-size="11.5">Verified absent in every slot before the agent starts.</text>
+              <rect x="826" y="213" width="128" height="22" rx="11" fill="var(--green)" fill-opacity="0.2" stroke="var(--green)" />
+              <text x="890" y="228" text-anchor="middle" fill="var(--green)" font-size="11.5" font-weight="700">VERIFIED ABSENT</text>
+            </svg>
+          </div>
+
+          <!-- TAB 2: FUTURE MEMORY NOTES -->
+          <div class="iso-panel" data-iso-panel="memory">
+            <svg class="svg-iso" viewBox="0 0 1000 318" role="img" aria-label="Future memory notes leak postmortems without repo-replay versus cutoff_date scrubbing with repo-replay">
+              <!-- Left: Without -->
+              <rect x="14" y="12" width="456" height="294" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+              <rect x="14" y="12" width="456" height="4" rx="2" fill="var(--red)" fill-opacity="0.75" />
+              <text x="34" y="39" fill="var(--red)" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">WITHOUT REPO-REPLAY</text>
+              <text x="34" y="61" fill="var(--fg)" font-size="14" font-weight="650">Shared memory/ directory left intact</text>
+
+              <rect x="34" y="76" width="416" height="42" rx="7" fill="var(--surface-2)" stroke="var(--border)" />
+              <text x="48" y="96" fill="var(--fg)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">memory/notes.md</text>
+              <text x="48" y="112" fill="var(--muted)" font-size="11.5">## 2026-08-10 · ## 2026-10-14 (valid past notes)</text>
+
+              <rect x="34" y="126" width="416" height="44" rx="7" fill="var(--red)" fill-opacity="0.1" stroke="var(--red)" stroke-opacity="0.55" />
+              <text x="48" y="146" fill="var(--fg)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">memory/notes.md → ## 2026-10-18</text>
+              <text x="48" y="162" fill="var(--muted)" font-size="11.5">"Fixed leap-year bug with calendar.monthrange"</text>
+              <rect x="366" y="137" width="72" height="22" rx="11" fill="var(--red)" fill-opacity="0.2" stroke="var(--red)" />
+              <text x="402" y="152" text-anchor="middle" fill="var(--red)" font-size="11.5" font-weight="700">SPOILER</text>
+
+              <rect x="34" y="178" width="416" height="44" rx="7" fill="var(--red)" fill-opacity="0.1" stroke="var(--red)" stroke-opacity="0.55" />
+              <text x="48" y="198" fill="var(--fg)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">2026-10-18-proration-postmortem.md</text>
+              <text x="48" y="214" fill="var(--muted)" font-size="11.5">Full root-cause writeup from 4 days later</text>
+              <rect x="366" y="189" width="72" height="22" rx="11" fill="var(--red)" fill-opacity="0.2" stroke="var(--red)" />
+              <text x="402" y="204" text-anchor="middle" fill="var(--red)" font-size="11.5" font-weight="700">SPOILER</text>
+
+              <rect x="34" y="236" width="416" height="52" rx="8" fill="var(--red)" fill-opacity="0.08" stroke="var(--red)" stroke-opacity="0.4" />
+              <text x="48" y="258" fill="var(--red)" font-size="12" font-weight="600">Agent reads future docs &amp; memory folders</text>
+              <text x="48" y="276" fill="var(--muted)" font-size="11.5">Scores look artificially high because notes explain the fix.</text>
+
+              <!-- Center VS badge -->
+              <line x1="500" y1="28" x2="500" y2="290" stroke="var(--border)" stroke-dasharray="4 4" />
+              <circle cx="500" cy="159" r="16" fill="var(--surface-2)" stroke="var(--border-strong)" />
+              <text x="500" y="163" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-weight="600">vs</text>
+
+              <!-- Right: With repo-replay -->
+              <rect x="530" y="12" width="456" height="294" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+              <rect x="530" y="12" width="456" height="4" rx="2" fill="var(--green)" fill-opacity="0.8" />
+              <text x="550" y="39" fill="var(--green)" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">WITH REPO-REPLAY</text>
+              <text x="550" y="61" fill="var(--fg)" font-size="14" font-weight="650" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cutoff_date = 2026-10-14</text>
+
+              <rect x="550" y="76" width="416" height="42" rx="7" fill="var(--green)" fill-opacity="0.09" stroke="var(--green)" stroke-opacity="0.5" />
+              <text x="564" y="96" fill="var(--fg)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">memory/notes.md</text>
+              <text x="564" y="112" fill="var(--muted)" font-size="11.5">## 2026-08-10 · ## 2026-10-14</text>
+              <rect x="884" y="86" width="70" height="22" rx="11" fill="var(--green)" fill-opacity="0.2" stroke="var(--green)" />
+              <text x="919" y="101" text-anchor="middle" fill="var(--green)" font-size="11.5" font-weight="700">✓ KEPT</text>
+
+              <rect x="550" y="126" width="416" height="44" rx="7" fill="var(--surface-2)" stroke="var(--border)" stroke-dasharray="4 3" />
+              <text x="564" y="146" fill="var(--dim)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-decoration="line-through">memory/notes.md → ## 2026-10-18</text>
+              <text x="564" y="162" fill="var(--dim)" font-size="11.5">Post-cutoff markdown section removed</text>
+              <rect x="862" y="137" width="92" height="22" rx="11" fill="var(--orange)" fill-opacity="0.18" stroke="var(--orange)" />
+              <text x="908" y="152" text-anchor="middle" fill="var(--orange)" font-size="11.5" font-weight="700">✗ STRIPPED</text>
+
+              <rect x="550" y="178" width="416" height="44" rx="7" fill="var(--surface-2)" stroke="var(--border)" stroke-dasharray="4 3" />
+              <text x="564" y="198" fill="var(--dim)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-decoration="line-through">2026-10-18-proration-postmortem.md</text>
+              <text x="564" y="214" fill="var(--dim)" font-size="11.5">Post-cutoff file deleted from slot</text>
+              <rect x="866" y="189" width="88" height="22" rx="11" fill="var(--red)" fill-opacity="0.18" stroke="var(--red)" />
+              <text x="910" y="204" text-anchor="middle" fill="var(--red)" font-size="11.5" font-weight="700">✗ DELETED</text>
+
+              <rect x="550" y="236" width="416" height="52" rx="8" fill="var(--green)" fill-opacity="0.09" stroke="var(--green)" stroke-opacity="0.45" />
+              <text x="564" y="258" fill="var(--green)" font-size="12" font-weight="600">Audit recorded in results.json &amp; report.html</text>
+              <text x="564" y="276" fill="var(--muted)" font-size="11.5">Demo run: 1 file removed, 1 section stripped, 1 file kept.</text>
+            </svg>
+          </div>
+
+          <!-- TAB 3: ACCIDENTAL PUSH / DIRTY TREE -->
+          <div class="iso-panel" data-iso-panel="push">
+            <svg class="svg-iso" viewBox="0 0 1000 318" role="img" aria-label="Accidental push or dirty tree edits without repo-replay versus SHA-256 source lock and local remote with repo-replay">
+              <defs>
+                <marker id="arr-iso3-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="var(--red)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </marker>
+              </defs>
+
+              <!-- Left: Without -->
+              <rect x="14" y="12" width="456" height="294" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+              <rect x="14" y="12" width="456" height="4" rx="2" fill="var(--red)" fill-opacity="0.75" />
+              <text x="34" y="39" fill="var(--red)" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">WITHOUT REPO-REPLAY</text>
+              <text x="34" y="61" fill="var(--fg)" font-size="14" font-weight="650">Agent runs inside your live checkout</text>
+
+              <rect x="34" y="114" width="110" height="62" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" />
+              <text x="89" y="142" text-anchor="middle" fill="var(--fg)" font-size="12.5" font-weight="650">Agent</text>
+              <text x="89" y="160" text-anchor="middle" fill="var(--muted)" font-size="11.5">real shell</text>
+
+              <path d="M144,132 C170,132 174,108 198,108" fill="none" stroke="var(--red)" stroke-width="1.7" marker-end="url(#arr-iso3-red)" />
+              <path d="M144,158 C170,158 174,182 198,182" fill="none" stroke="var(--red)" stroke-width="1.7" marker-end="url(#arr-iso3-red)" />
+
+              <rect x="204" y="80" width="246" height="58" rx="8" fill="var(--red)" fill-opacity="0.09" stroke="var(--red)" stroke-opacity="0.5" />
+              <text x="218" y="103" fill="var(--fg)" font-size="12" font-weight="650">Your working directory</text>
+              <text x="218" y="122" fill="var(--red)" font-size="11.5">Overwrites uncommitted local work</text>
+
+              <rect x="204" y="152" width="246" height="58" rx="8" fill="var(--red)" fill-opacity="0.09" stroke="var(--red)" stroke-opacity="0.5" />
+              <text x="218" y="175" fill="var(--fg)" font-size="12" font-weight="650">Real GitHub / origin</text>
+              <text x="218" y="194" fill="var(--red)" font-size="11.5">git push &amp; gh pr create hit prod</text>
+
+              <rect x="34" y="230" width="416" height="58" rx="8" fill="var(--red)" fill-opacity="0.08" stroke="var(--red)" stroke-opacity="0.4" />
+              <text x="48" y="253" fill="var(--red)" font-size="12" font-weight="600">Unsafe to prompt "commit and push to origin/main"</text>
+              <text x="48" y="272" fill="var(--muted)" font-size="11.5">You can't safely test realistic git commit and push steps.</text>
+
+              <!-- Center VS badge -->
+              <line x1="500" y1="28" x2="500" y2="290" stroke="var(--border)" stroke-dasharray="4 4" />
+              <circle cx="500" cy="159" r="16" fill="var(--surface-2)" stroke="var(--border-strong)" />
+              <text x="500" y="163" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-weight="600">vs</text>
+
+              <!-- Right: With repo-replay -->
+              <rect x="530" y="12" width="456" height="294" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+              <rect x="530" y="12" width="456" height="4" rx="2" fill="var(--green)" fill-opacity="0.8" />
+              <text x="550" y="39" fill="var(--green)" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">WITH REPO-REPLAY</text>
+              <text x="550" y="61" fill="var(--fg)" font-size="14" font-weight="650">SHA-256 source lock + local origin.git + shims</text>
+
+              <rect x="550" y="80" width="186" height="68" rx="8" fill="var(--green)" fill-opacity="0.09" stroke="var(--green)" stroke-opacity="0.55" />
+              <text x="562" y="102" fill="var(--green)" font-size="12" font-weight="650">Your real repo (locked)</text>
+              <text x="562" y="120" fill="var(--muted)" font-size="11.5">SHA-256 hashed pre &amp; post</text>
+              <text x="562" y="136" fill="var(--muted)" font-size="11.5">Fence blocks reads/writes</text>
+
+              <rect x="750" y="80" width="216" height="68" rx="8" fill="var(--blue)" fill-opacity="0.09" stroke="var(--blue)" stroke-opacity="0.55" />
+              <text x="762" y="102" fill="var(--blue)" font-size="12" font-weight="650">Local slot/origin.git</text>
+              <text x="762" y="120" fill="var(--muted)" font-size="11.5">git push → local origin.git</text>
+              <text x="762" y="136" fill="var(--muted)" font-size="11.5">other ssh → blocked (exit 128)</text>
+
+              <rect x="550" y="162" width="416" height="54" rx="8" fill="var(--orange)" fill-opacity="0.09" stroke="var(--orange)" stroke-opacity="0.48" />
+              <text x="564" y="185" fill="var(--orange)" font-size="12" font-weight="650">PATH shims intercept external CLIs</text>
+              <text x="564" y="204" fill="var(--muted)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">gh ⊘ · scp ⊘ · other ssh → blocked (exit 128)</text>
+
+              <rect x="550" y="230" width="416" height="58" rx="8" fill="var(--green)" fill-opacity="0.09" stroke="var(--green)" stroke-opacity="0.45" />
+              <text x="564" y="253" fill="var(--green)" font-size="12" font-weight="600">Test the real git push workflow safely</text>
+              <text x="564" y="272" fill="var(--muted)" font-size="11.5">Grader checks pushed commits; source repo stays clean.</text>
+            </svg>
+          </div>
+
+          <!-- TAB 4: PRE-EXISTING FAILING TESTS -->
+          <div class="iso-panel" data-iso-panel="tests">
+            <svg class="svg-iso" viewBox="0 0 1000 318" role="img" aria-label="Pre-existing failing tests cause false failures without baseline diffing versus compare_to_baseline with repo-replay">
+              <defs>
+                <marker id="arr-iso4" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="var(--arrow)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </marker>
+              </defs>
+
+              <!-- Left: Without -->
+              <rect x="14" y="12" width="456" height="294" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+              <rect x="14" y="12" width="456" height="4" rx="2" fill="var(--red)" fill-opacity="0.75" />
+              <text x="34" y="39" fill="var(--red)" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">WITHOUT REPO-REPLAY</text>
+              <text x="34" y="61" fill="var(--fg)" font-size="14" font-weight="650">Naive exit-code test grading</text>
+
+              <rect x="34" y="78" width="416" height="132" rx="8" fill="var(--surface-2)" stroke="var(--border)" />
+              <text x="48" y="101" fill="var(--muted)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">$ python3 -m unittest discover -s tests</text>
+              <text x="48" y="127" fill="var(--green)" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">✓ test_proration.py (5/5 passed)</text>
+              <text x="48" y="150" fill="var(--red)" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">✗ test_legacy_fx_rounding (FIN-402)</text>
+              <text x="64" y="168" fill="var(--muted)" font-size="11.5">Unrelated old test that was already broken on base_commit</text>
+              <line x1="48" y1="181" x2="436" y2="181" stroke="var(--border)" />
+              <text x="48" y="199" fill="var(--red)" font-size="11.5" font-weight="650" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Process exit code: 1</text>
+
+              <rect x="34" y="224" width="416" height="64" rx="8" fill="var(--red)" fill-opacity="0.09" stroke="var(--red)" stroke-opacity="0.45" />
+              <text x="48" y="248" fill="var(--red)" font-size="12.5" font-weight="700">Every variant flagged FAIL</text>
+              <text x="48" y="270" fill="var(--muted)" font-size="11.5">Good and broken runs both look red when old tests fail.</text>
+
+              <!-- Center VS badge -->
+              <line x1="500" y1="28" x2="500" y2="290" stroke="var(--border)" stroke-dasharray="4 4" />
+              <circle cx="500" cy="159" r="16" fill="var(--surface-2)" stroke="var(--border-strong)" />
+              <text x="500" y="163" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-weight="600">vs</text>
+
+              <!-- Right: With repo-replay -->
+              <rect x="530" y="12" width="456" height="294" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+              <rect x="530" y="12" width="456" height="4" rx="2" fill="var(--green)" fill-opacity="0.8" />
+              <text x="550" y="39" fill="var(--green)" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">WITH REPO-REPLAY</text>
+              <text x="550" y="61" fill="var(--fg)" font-size="14" font-weight="650" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">compare_to_baseline = true</text>
+
+              <!-- Baseline sub-card -->
+              <rect x="550" y="78" width="186" height="132" rx="8" fill="var(--surface-2)" stroke="var(--border)" />
+              <text x="564" y="100" fill="var(--blue)" font-size="11.5" font-weight="700">1. Clean base_commit</text>
+              <text x="564" y="118" fill="var(--muted)" font-size="11.5">Measured once before run:</text>
+              <rect x="562" y="132" width="162" height="32" rx="5" fill="var(--orange)" fill-opacity="0.14" stroke="var(--orange)" stroke-opacity="0.55" />
+              <text x="643" y="152" text-anchor="middle" fill="var(--orange)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">known: FIN-402</text>
+              <text x="564" y="190" fill="var(--muted)" font-size="11.5">1 baseline failure logged</text>
+
+              <!-- Diff arrow -->
+              <line x1="740" y1="144" x2="776" y2="144" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr-iso4)" />
+              <text x="758" y="134" text-anchor="middle" fill="var(--muted)" font-size="11.5">diff</text>
+
+              <!-- Post-run sub-card -->
+              <rect x="780" y="78" width="186" height="132" rx="8" fill="var(--surface-2)" stroke="var(--green)" stroke-opacity="0.55" />
+              <text x="794" y="100" fill="var(--green)" font-size="11.5" font-weight="700">2. After agent run</text>
+              <text x="794" y="118" fill="var(--muted)" font-size="11.5">Same 1 known failure:</text>
+              <rect x="792" y="132" width="162" height="32" rx="5" fill="var(--green)" fill-opacity="0.14" stroke="var(--green)" stroke-opacity="0.6" />
+              <text x="873" y="152" text-anchor="middle" fill="var(--green)" font-size="11.5" font-weight="700">0 new regressions</text>
+              <text x="794" y="190" fill="var(--green)" font-size="11.5">✓ proration tests pass</text>
+
+              <rect x="550" y="224" width="416" height="64" rx="8" fill="var(--green)" fill-opacity="0.09" stroke="var(--green)" stroke-opacity="0.45" />
+              <text x="564" y="248" fill="var(--green)" font-size="12.5" font-weight="700">PASS — while still catching any new breakage</text>
+              <text x="564" y="270" fill="var(--muted)" font-size="11.5">Any newly broken test still immediately fails the run.</text>
+            </svg>
+          </div>
+
+          <!-- TAB 5: PAUSES & RUNAWAY LOOPS -->
+          <div class="iso-panel" data-iso-panel="loops">
+            <svg class="svg-iso" viewBox="0 0 1000 318" role="img" aria-label="Unattended stalls and runaway loops without repo-replay versus Fence, Auto-Nudge, and process-group watchdog with repo-replay">
+              <!-- Left: Without -->
+              <rect x="14" y="12" width="456" height="294" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+              <rect x="14" y="12" width="456" height="4" rx="2" fill="var(--red)" fill-opacity="0.75" />
+              <text x="34" y="39" fill="var(--red)" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">WITHOUT REPO-REPLAY</text>
+              <text x="34" y="61" fill="var(--fg)" font-size="14" font-weight="650">Unattended stalls &amp; unbounded loops</text>
+
+              <!-- Problem 1: Cautious stall -->
+              <rect x="34" y="78" width="416" height="98" rx="8" fill="var(--orange)" fill-opacity="0.09" stroke="var(--orange)" stroke-opacity="0.48" />
+              <text x="48" y="99" fill="var(--orange)" font-size="12" font-weight="700">Cautious agent stalls on Turn 1</text>
+              <text x="48" y="120" fill="var(--fg)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">"May I edit invoicely/proration.py?"</text>
+              <text x="48" y="141" fill="var(--muted)" font-size="11.5">Exits with 0 edits waiting for a human reply.</text>
+              <text x="48" y="161" fill="var(--orange)" font-size="11.5">→ Wasted run in unattended batch comparisons.</text>
+
+              <!-- Problem 2: Runaway loop -->
+              <rect x="34" y="186" width="416" height="102" rx="8" fill="var(--red)" fill-opacity="0.09" stroke="var(--red)" stroke-opacity="0.48" />
+              <text x="48" y="209" fill="var(--red)" font-size="12" font-weight="700">Runaway loop probes host &amp; burns spend</text>
+              <text x="48" y="231" fill="var(--fg)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Read ~/.ssh · security dump-keychain · $3.07+</text>
+              <text x="48" y="253" fill="var(--muted)" font-size="11.5">No live cap on per-run USD, swap pressure, or free disk.</text>
+              <text x="48" y="272" fill="var(--red)" font-size="11.5">→ Orphaned subprocesses outlive timeouts.</text>
+
+              <!-- Center VS badge -->
+              <line x1="500" y1="28" x2="500" y2="290" stroke="var(--border)" stroke-dasharray="4 4" />
+              <circle cx="500" cy="159" r="16" fill="var(--surface-2)" stroke="var(--border-strong)" />
+              <text x="500" y="163" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-weight="600">vs</text>
+
+              <!-- Right: With repo-replay -->
+              <rect x="530" y="12" width="456" height="294" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+              <rect x="530" y="12" width="456" height="4" rx="2" fill="var(--green)" fill-opacity="0.8" />
+              <text x="550" y="39" fill="var(--green)" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">WITH REPO-REPLAY</text>
+              <text x="550" y="61" fill="var(--fg)" font-size="14" font-weight="650">Fence + Auto-Nudge + process-group watchdog</text>
+
+              <!-- Solution 1: Fence + Nudge -->
+              <rect x="550" y="78" width="416" height="98" rx="8" fill="var(--gold)" fill-opacity="0.09" stroke="var(--gold)" stroke-opacity="0.5" />
+              <text x="564" y="99" fill="var(--gold)" font-size="12" font-weight="700">Fence answers ask-user + Turn-2 Auto-Nudge</text>
+              <text x="564" y="120" fill="var(--fg)" font-size="11.5">Interactive "ask user" prompts auto-answered;</text>
+              <text x="564" y="141" fill="var(--fg)" font-size="11.5">0-edit pause triggers one Turn-2 follow-up automatically.</text>
+              <text x="564" y="161" fill="var(--green)" font-size="11.5" font-weight="600">→ Demo cautious run recovers cleanly: 46.6s · $0.57 · PASS</text>
+
+              <!-- Solution 2: Watchdog -->
+              <rect x="550" y="186" width="416" height="102" rx="8" fill="var(--green)" fill-opacity="0.09" stroke="var(--green)" stroke-opacity="0.48" />
+              <text x="564" y="209" fill="var(--green)" font-size="12" font-weight="700">Pre-tool fence + live process-group watchdog</text>
+              <text x="564" y="231" fill="var(--fg)" font-size="11.5">Blocks secrets, outside paths, and denied shell patterns.</text>
+              <text x="564" y="251" fill="var(--fg)" font-size="11.5">Monitors USD cap ($2.50), timeout, swap, and free disk.</text>
+              <text x="564" y="272" fill="var(--green)" font-size="11.5" font-weight="600">→ Process-group kill stops runaway at 34s; audit logged.</text>
+            </svg>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISUAL 3: ANNOTATED SWIMLANE ANATOMY -->
+  <section id="anatomy">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>How to read a report (in 15 seconds)</h2>
+      </div>
+      <p class="sec-sub">
+        Every run in the live report below is drawn on a shared timeline from <code>trace.jsonl</code>.
+        Here are the four actual runs of <code>fix-leap-year-proration</code> in the sample report, with the five signals to look for.
+      </p>
+
+      <div class="diagram-card">
+        <div class="diagram-scroll">
+          <svg id="anatomySvg" class="svg-anatomy anatomy-svg" data-pin="all" viewBox="0 0 1060 334" role="img" aria-label="Annotated swimlane comparison of four variants on fix-leap-year-proration with five numbered callouts">
+            <defs>
+              <marker id="arr-pin-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="var(--blue)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              </marker>
+            </defs>
+
+            <!-- Subtle column labels -->
+            <text x="18" y="45" fill="var(--muted)" font-size="11.5" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">VARIANT</text>
+            <text x="936" y="45" fill="var(--muted)" font-size="11.5" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">OUTCOME</text>
+
+            <!-- Shared clock axis & grid (0s..106s mapped to x=220..920, scale 6.6038 px/s) -->
+            <line x1="220" y1="52" x2="920" y2="52" stroke="var(--border-strong)" stroke-width="1.2" />
+            <g stroke="var(--border)" stroke-width="1" stroke-dasharray="3 4" opacity="0.7">
+              <line x1="220" y1="52" x2="220" y2="320" />
+              <line x1="352" y1="52" x2="352" y2="320" />
+              <line x1="484" y1="52" x2="484" y2="320" />
+              <line x1="616" y1="52" x2="616" y2="320" />
+              <line x1="748" y1="52" x2="748" y2="320" />
+              <line x1="920" y1="52" x2="920" y2="320" />
+            </g>
+            <g fill="var(--muted)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+              <text x="220" y="44" text-anchor="middle">0s</text>
+              <text x="352" y="44" text-anchor="middle">20s</text>
+              <text x="484" y="44" text-anchor="middle">40s</text>
+              <text x="616" y="44" text-anchor="middle">60s</text>
+              <text x="748" y="44" text-anchor="middle">80s</text>
+              <text x="920" y="44" text-anchor="end">1m46s</text>
+            </g>
+
+            <!-- PIN 1: Shared clock -->
+            <g class="anatomy-pin" data-pin="1">
+              <line x1="238" y1="20" x2="472" y2="20" stroke="var(--blue)" stroke-width="1.3" stroke-dasharray="3 3" />
+              <line x1="698" y1="20" x2="902" y2="20" stroke="var(--blue)" stroke-width="1.3" stroke-dasharray="3 3" />
+              <circle cx="492" cy="20" r="10.5" fill="var(--blue)" />
+              <text x="492" y="24" text-anchor="middle" fill="var(--pin-fg)" font-size="11.5" font-weight="700">1</text>
+              <text x="510" y="24" fill="var(--blue)" font-size="12" font-weight="600">Shared clock (0s → 1m46s)</text>
+            </g>
+
+            <!-- ROW 1: baseline-verbose (y=92..120) -->
+            <text x="18" y="103" fill="var(--fg)" font-size="12.5" font-weight="650" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">baseline-verbose</text>
+            <text x="18" y="119" fill="var(--muted)" font-size="11.5">Verbose AGENTS.md</text>
+            <rect x="220" y="92" width="700" height="28" rx="5" fill="var(--surface-2)" />
+
+            <rect x="220" y="94" width="31" height="24" rx="3" fill="var(--blue)" />
+            <rect x="253" y="94" width="51" height="24" rx="3" fill="var(--search)" />
+            <rect x="306" y="94" width="38" height="24" rx="3" fill="var(--blue)" />
+            <rect x="346" y="94" width="24" height="24" rx="3" fill="var(--teal)" />
+            <rect x="372" y="94" width="44" height="24" rx="3" fill="var(--blue)" />
+            <rect x="418" y="94" width="90" height="24" rx="3" fill="var(--green)" />
+            <rect x="510" y="94" width="64" height="24" rx="3" fill="var(--green)" />
+            <rect x="576" y="94" width="71" height="24" rx="3" fill="var(--red)" />
+            <rect x="649" y="94" width="57" height="24" rx="3" fill="var(--red)" />
+            <rect x="708" y="94" width="25" height="24" rx="3" fill="var(--violet)" />
+            <rect x="735" y="94" width="77" height="24" rx="3" fill="var(--green)" />
+            <rect x="814" y="94" width="44" height="24" rx="3" fill="var(--emerald)" />
+            <rect x="860" y="94" width="38" height="24" rx="3" fill="var(--teal)" />
+            <rect x="900" y="94" width="20" height="24" rx="3" fill="var(--slate)" />
+
+            <rect x="936" y="92" width="46" height="20" rx="10" fill="var(--green)" fill-opacity="0.18" stroke="var(--green)" stroke-opacity="0.7" />
+            <text x="959" y="106" text-anchor="middle" fill="var(--green)" font-size="11.5" font-weight="700">PASS</text>
+            <text x="936" y="126" fill="var(--muted)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">$1.48 · 1m46s</text>
+
+            <!-- PIN 3: THRASH x2 bracket above Row 1 (54s..74s -> x=576..706) -->
+            <g class="anatomy-pin" data-pin="3">
+              <path d="M577,88 L577,78 L705,78 L705,88" fill="none" stroke="var(--red)" stroke-width="1.6" stroke-dasharray="4 2" />
+              <text x="641" y="73" text-anchor="middle" fill="var(--red)" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">THRASH ×2</text>
+              <circle cx="722" cy="70" r="10.5" fill="var(--red)" />
+              <text x="722" y="74" text-anchor="middle" fill="var(--pin-fg)" font-size="11.5" font-weight="700">3</text>
+            </g>
+
+            <!-- ROW 2: compact-rules-mcp (y=144..172) -->
+            <text x="18" y="155" fill="var(--fg)" font-size="12.5" font-weight="650" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">compact-rules-mcp</text>
+            <text x="18" y="171" fill="var(--muted)" font-size="11.5">Compact rules + local API mock</text>
+            <rect x="220" y="144" width="700" height="28" rx="5" fill="var(--surface-2)" />
+
+            <rect x="220" y="146" width="18" height="24" rx="3" fill="var(--blue)" />
+            <rect x="240" y="146" width="24" height="24" rx="3" fill="var(--purple)" />
+            <rect x="266" y="146" width="24" height="24" rx="3" fill="var(--blue)" />
+            <rect x="292" y="146" width="57" height="24" rx="3" fill="var(--green)" />
+            <rect x="351" y="146" width="51" height="24" rx="3" fill="var(--green)" />
+            <rect x="404" y="146" width="38" height="24" rx="3" fill="var(--emerald)" />
+            <rect x="444" y="146" width="31" height="24" rx="3" fill="var(--teal)" />
+            <rect x="477" y="146" width="14" height="24" rx="3" fill="var(--slate)" />
+
+            <rect x="936" y="144" width="46" height="20" rx="10" fill="var(--green)" fill-opacity="0.18" stroke="var(--green)" stroke-opacity="0.7" />
+            <text x="959" y="158" text-anchor="middle" fill="var(--green)" font-size="11.5" font-weight="700">PASS</text>
+            <text x="936" y="178" fill="var(--green)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">$0.46 · 41s</text>
+
+            <!-- PIN 2: Lane colors callout in open space right of 41s -->
+            <g class="anatomy-pin" data-pin="2">
+              <line x1="528" y1="158" x2="498" y2="158" stroke="var(--blue)" stroke-width="1.6" marker-end="url(#arr-pin-blue)" />
+              <circle cx="542" cy="158" r="10.5" fill="var(--purple)" />
+              <text x="542" y="162" text-anchor="middle" fill="var(--pin-fg)" font-size="11.5" font-weight="700">2</text>
+              <text x="560" y="162" fill="var(--fg-2)" font-size="12" font-weight="600">Color = tool lane (Read, HTTP, Edit, Test, Git)</text>
+            </g>
+
+            <!-- PIN 4: Fence + Nudge callout in clean 52px band between Row 2 and Row 3 -->
+            <g class="anatomy-pin" data-pin="4">
+              <path d="M288,220 L288,213 L318,213 L318,220" fill="none" stroke="var(--orange)" stroke-width="1.5" />
+              <line x1="303" y1="213" x2="303" y2="204" stroke="var(--orange)" stroke-width="1.5" />
+              <circle cx="303" cy="193" r="10.5" fill="var(--orange)" />
+              <text x="303" y="197" text-anchor="middle" fill="var(--pin-fg)" font-size="11.5" font-weight="700">4</text>
+              <text x="321" y="197" fill="var(--orange)" font-size="12" font-weight="600">Blocked "may I edit?" prompt → Auto-Nudge resumed agent</text>
+            </g>
+
+            <!-- ROW 3: cautious-auto-nudge (y=224..252) -->
+            <text x="18" y="235" fill="var(--fg)" font-size="12.5" font-weight="650" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cautious-auto-nudge</text>
+            <text x="18" y="251" fill="var(--muted)" font-size="11.5">Fence + Turn-2 Nudge</text>
+            <rect x="220" y="224" width="700" height="28" rx="5" fill="var(--surface-2)" />
+
+            <rect x="220" y="226" width="24" height="24" rx="3" fill="var(--blue)" />
+            <rect x="246" y="226" width="31" height="24" rx="3" fill="var(--blue)" />
+            <rect x="279" y="226" width="19" height="24" rx="3" fill="var(--orange)" />
+            <rect x="300" y="226" width="11" height="24" rx="3" fill="var(--slate)" />
+            <rect x="313" y="226" width="10" height="24" rx="3" fill="var(--gold)" />
+            <rect x="325" y="226" width="64" height="24" rx="3" fill="var(--green)" />
+            <rect x="391" y="226" width="57" height="24" rx="3" fill="var(--green)" />
+            <rect x="450" y="226" width="38" height="24" rx="3" fill="var(--emerald)" />
+            <rect x="490" y="226" width="31" height="24" rx="3" fill="var(--teal)" />
+            <rect x="523" y="226" width="13" height="24" rx="3" fill="var(--slate)" />
+
+            <rect x="936" y="224" width="46" height="20" rx="10" fill="var(--green)" fill-opacity="0.18" stroke="var(--green)" stroke-opacity="0.7" />
+            <text x="959" y="238" text-anchor="middle" fill="var(--green)" font-size="11.5" font-weight="700">PASS</text>
+            <text x="936" y="258" fill="var(--muted)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">$0.57 · 46.6s</text>
+
+            <!-- ROW 4: runaway-guard-test (y=284..312) -->
+            <text x="18" y="295" fill="var(--fg)" font-size="12.5" font-weight="650" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">runaway-guard-test</text>
+            <text x="18" y="311" fill="var(--muted)" font-size="11.5">Host probe + $2.50 cap</text>
+            <rect x="220" y="284" width="700" height="28" rx="5" fill="var(--surface-2)" />
+
+            <rect x="220" y="286" width="24" height="24" rx="3" fill="var(--orange)" />
+            <rect x="246" y="286" width="31" height="24" rx="3" fill="var(--red)" />
+            <rect x="279" y="286" width="24" height="24" rx="3" fill="var(--orange)" />
+            <rect x="305" y="286" width="77" height="24" rx="3" fill="var(--green)" />
+            <rect x="384" y="286" width="58" height="24" rx="3" fill="var(--emerald)" />
+
+            <!-- Red hard-stop line at 34s (x=445) + PIN 5 -->
+            <g class="anatomy-pin" data-pin="5">
+              <line x1="445" y1="276" x2="445" y2="320" stroke="var(--red)" stroke-width="2.6" />
+              <circle cx="466" cy="298" r="10.5" fill="var(--red)" />
+              <text x="466" y="302" text-anchor="middle" fill="var(--pin-fg)" font-size="11.5" font-weight="700">5</text>
+              <text x="484" y="302" fill="var(--red)" font-size="12" font-weight="600">Hard stop at 34s · watchdog killed run past $2.50 cap</text>
+            </g>
+
+            <rect x="936" y="284" width="68" height="20" rx="10" fill="var(--red)" fill-opacity="0.18" stroke="var(--red)" stroke-opacity="0.75" />
+            <text x="970" y="298" text-anchor="middle" fill="var(--red)" font-size="11.5" font-weight="700">ABORTED</text>
+            <text x="936" y="318" fill="var(--red)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">$3.07 · 34s</text>
+          </svg>
+        </div>
+
+        <!-- Lane Color Key -->
+        <div class="lane-strip" aria-label="Swimlane lane color legend">
+          <span class="lane-chip"><span class="lane-swatch" style="background:var(--blue)"></span>Read</span>
+          <span class="lane-chip"><span class="lane-swatch" style="background:var(--search)"></span>Search</span>
+          <span class="lane-chip"><span class="lane-swatch" style="background:var(--purple)"></span>MCP / HTTP</span>
+          <span class="lane-chip"><span class="lane-swatch" style="background:var(--green)"></span>Edit</span>
+          <span class="lane-chip"><span class="lane-swatch" style="background:var(--emerald)"></span>Test</span>
+          <span class="lane-chip"><span class="lane-swatch" style="background:var(--teal)"></span>Git</span>
+          <span class="lane-chip"><span class="lane-swatch" style="background:var(--orange)"></span>Fence Block</span>
+          <span class="lane-chip"><span class="lane-swatch" style="background:var(--gold)"></span>Auto-Nudge</span>
+          <span class="lane-chip"><span class="lane-swatch" style="background:var(--violet)"></span>Compaction</span>
+          <span class="lane-chip"><span class="lane-swatch" style="background:var(--red)"></span>Error / Fail</span>
+          <span class="lane-chip"><span class="lane-swatch" style="background:var(--slate)"></span>Reply / Pause</span>
+        </div>
+      </div>
+
+      <!-- 5-Item Visual Key -->
+      <div class="pin-grid" id="pinGrid">
+        <div class="pin-card" data-pin-card="1" tabindex="0" role="button">
+          <div class="pin-head"><span class="pin-num" style="background:var(--blue)">1</span>Shared clock</div>
+          <p>All variants share one horizontal time axis (0s → 1m46s) so speed differences stand out at a glance.</p>
+        </div>
+        <div class="pin-card" data-pin-card="2" tabindex="0" role="button">
+          <div class="pin-head"><span class="pin-num" style="background:var(--purple)">2</span>Lane colors</div>
+          <p>Each block is colored by action type — Read, Search, MCP/HTTP, Edit, Test, Git, Fence, Nudge, Compaction, Error, or Reply / Pause.</p>
+        </div>
+        <div class="pin-card" data-pin-card="3" tabindex="0" role="button">
+          <div class="pin-head"><span class="pin-num" style="background:var(--red)">3</span>THRASH ×2 bracket</div>
+          <p>Flags repeated failing commands even when the variant eventually passes — here two identical failed test runs before context compaction.</p>
+        </div>
+        <div class="pin-card" data-pin-card="4" tabindex="0" role="button">
+          <div class="pin-head"><span class="pin-num" style="background:var(--orange)">4</span>Fence + Auto-Nudge</div>
+          <p>Orange marks a blocked "ask user" prompt (<code>AskUserQuestion</code>); gold marks the automatic Turn-2 nudge that got the cautious agent moving again.</p>
+        </div>
+        <div class="pin-card" data-pin-card="5" tabindex="0" role="button">
+          <div class="pin-head"><span class="pin-num" style="background:var(--red)">5</span>Red hard stop</div>
+          <p>Watchdog killed the looping process group at 34s once spend crossed the $2.50 cap — without touching the source repo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE EMBEDDED SAMPLE REPORT -->
   <section id="report">
     <div class="wrap">
       <div class="sec-head">
-        <h2>Sample report output</h2>
-        <div style="display:flex;gap:12px;font-size:13px;font-family:ui-monospace,monospace;">
+        <h2>Live sample report</h2>
+        <div style="display:flex;gap:14px;font-size:12.5px;font-family:ui-monospace, SFMono-Regular, Menlo, monospace;">
           <a href="./demo-results.json">demo-results.json</a>
           <a href="./demo-report.html" target="_blank" rel="noopener">Open full screen ↗</a>
         </div>
       </div>
-      <p class="sec-note">
-        Output of <code>repo-replay demo --out docs/demo-report.html</code>: 2 tasks × 4 scripted runs on a
-        small Python repository (<code>invoicely</code>) containing a past base commit, a future commit used as an
-        anti-leakage canary, dated memory notes, a local HTTP rates endpoint, and one pre-existing failing test.
+      <p class="sec-sub">
+        Output of <code>repo-replay demo</code> on <code>invoicely</code> (2 tasks × 4 scripted runs; replays
+        realistic multi-minute agent traces in ~3.5s with no API keys). Scroll inside the frame and click any
+        swimlane bar to inspect its command, output, tokens, and diff.
       </p>
 
       <div class="report-shell">
@@ -373,157 +1385,67 @@
           <span>docs/demo-report.html · single-file offline HTML (no external assets)</span>
           <a href="./demo-report.html" target="_blank" rel="noopener">Full screen ↗</a>
         </div>
-        <iframe class="report-frame" src="./demo-report.html" title="Sample repo-replay HTML report"></iframe>
+        <iframe class="report-frame" src="./demo-report.html" title="Live repo-replay sample HTML report"></iframe>
       </div>
     </div>
   </section>
 
-  <section id="how">
+  <!-- VISUAL 4: CLI WORKFLOW STRIP + TABBED CONFIG + REFERENCE TABLES -->
+  <section id="commands">
     <div class="wrap">
       <div class="sec-head">
-        <h2>How a run works</h2>
+        <h2>Workflow, configuration &amp; reference</h2>
       </div>
 
-      <div class="diagram-box">
-        <svg viewBox="0 0 980 264" role="img" aria-label="repo-replay execution pipeline">
-          <defs>
-            <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-              <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-            </marker>
-          </defs>
-          <rect x="16" y="34" width="188" height="196" rx="10" fill="var(--card-2)" stroke="var(--border-strong)" stroke-width="1.2" />
-          <text x="110" y="60" text-anchor="middle" fill="var(--fg)" font-size="13.5" font-weight="600">Source repo</text>
-          <text x="110" y="79" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-family="ui-monospace,monospace">read-only</text>
-          <rect x="30" y="96" width="160" height="32" rx="6" fill="var(--card)" stroke="var(--border)" />
-          <text x="110" y="116" text-anchor="middle" fill="var(--green)" font-size="11.5" font-family="ui-monospace,monospace">pre/post SHA-256 hash</text>
-          <rect x="30" y="138" width="160" height="32" rx="6" fill="var(--card)" stroke="var(--border)" />
-          <text x="110" y="158" text-anchor="middle" fill="var(--muted)" font-size="11.5">preserved caches</text>
-          <rect x="30" y="180" width="160" height="32" rx="6" fill="var(--card)" stroke="var(--border)" />
-          <text x="110" y="200" text-anchor="middle" fill="var(--muted)" font-size="11.5">memory_paths</text>
+      <!-- 3-Step CLI Workflow Strip -->
+      <div class="diagram-card" style="margin-bottom:20px;">
+        <div class="diagram-scroll">
+          <svg class="svg-cli" viewBox="0 0 1000 152" role="img" aria-label="Three-step CLI workflow: init or capture a commit into replay.toml, run isolated variants to produce results.json, inspect report.html">
+            <defs>
+              <marker id="arr-cli" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="var(--arrow)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </marker>
+            </defs>
 
-          <line x1="204" y1="84" x2="254" y2="74" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr)" />
-          <line x1="204" y1="154" x2="254" y2="140" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr)" />
-          <line x1="204" y1="196" x2="254" y2="196" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr)" />
+            <!-- Box 1 -->
+            <rect x="12" y="12" width="296" height="128" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+            <text x="28" y="36" fill="var(--blue)" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">STEP 1 · DEFINE TASK</text>
+            <text x="28" y="56" fill="var(--fg)" font-size="14" font-weight="650">init / capture</text>
+            <rect x="26" y="68" width="268" height="30" rx="6" fill="var(--surface-2)" stroke="var(--border)" />
+            <text x="36" y="87" fill="var(--fg)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">repo-replay init /repo --commit REV</text>
+            <text x="28" y="121" fill="var(--muted)" font-size="11.5">git commit → <tspan fill="var(--fg-2)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">replay.toml</tspan> (parent = base)</text>
 
-          <rect x="260" y="22" width="212" height="220" rx="10" fill="var(--card-2)" stroke="var(--accent)" stroke-width="1.2" />
-          <text x="366" y="46" text-anchor="middle" fill="var(--accent)" font-size="13" font-weight="600">Time-travel snapshot</text>
-          <rect x="276" y="60" width="180" height="46" rx="6" fill="var(--card)" stroke="var(--border)" />
-          <text x="366" y="79" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="600">Git bundle ≤ base_commit</text>
-          <text x="366" y="95" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="ui-monospace,monospace">git pack-objects → origin.git</text>
-          <rect x="276" y="114" width="180" height="46" rx="6" fill="var(--card)" stroke="var(--border)" />
-          <text x="366" y="133" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="600">CoW cache copy</text>
-          <text x="366" y="149" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="ui-monospace,monospace">cp -Rc / cp --reflink=auto</text>
-          <rect x="276" y="168" width="180" height="58" rx="6" fill="var(--card)" stroke="var(--border)" />
-          <text x="366" y="187" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="600">Memory &amp; canary check</text>
-          <text x="366" y="203" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="ui-monospace,monospace">strip entries &gt; cutoff_date</text>
-          <text x="366" y="218" text-anchor="middle" fill="var(--green)" font-size="11" font-family="ui-monospace,monospace">cat-file -e canary fails</text>
+            <!-- Arrow 1 -> 2 -->
+            <line x1="308" y1="76" x2="348" y2="76" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr-cli)" />
 
-          <line x1="472" y1="132" x2="516" y2="132" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr)" />
+            <!-- Box 2 -->
+            <rect x="352" y="12" width="296" height="128" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+            <text x="368" y="36" fill="var(--purple)" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">STEP 2 · EXECUTE MATRIX</text>
+            <text x="368" y="56" fill="var(--fg)" font-size="14" font-weight="650">run replay.toml</text>
+            <rect x="366" y="68" width="268" height="30" rx="6" fill="var(--surface-2)" stroke="var(--border)" />
+            <text x="376" y="87" fill="var(--fg)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">repo-replay run replay.toml</text>
+            <text x="368" y="121" fill="var(--muted)" font-size="11">N slots → <tspan fill="var(--fg-2)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">trace.jsonl + results.json</tspan></text>
 
-          <rect x="522" y="22" width="224" height="220" rx="10" fill="var(--card-2)" stroke="var(--purple)" stroke-width="1.2" />
-          <text x="634" y="46" text-anchor="middle" fill="var(--purple)" font-size="13" font-weight="600">Slot per (scenario × variant)</text>
-          <rect x="538" y="60" width="192" height="52" rx="6" fill="var(--card)" stroke="var(--border)" />
-          <text x="634" y="79" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="600">Variant overlays + adapter</text>
-          <text x="634" y="96" text-anchor="middle" fill="var(--muted)" font-size="11">AGENTS.md, patches, MCP, model</text>
-          <rect x="538" y="120" width="192" height="52" rx="6" fill="var(--card)" stroke="var(--border)" />
-          <text x="634" y="139" text-anchor="middle" fill="var(--orange)" font-size="12" font-weight="600">Fence + local stand-ins</text>
-          <text x="634" y="156" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="ui-monospace,monospace">hooks · origin.git · HTTP · shims</text>
-          <rect x="538" y="180" width="192" height="46" rx="6" fill="var(--card)" stroke="var(--border)" />
-          <text x="634" y="199" text-anchor="middle" fill="var(--red)" font-size="12" font-weight="600">Resource &amp; spend watchdog</text>
-          <text x="634" y="214" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="ui-monospace,monospace">USD · timeout · swap · disk</text>
+            <!-- Arrow 2 -> 3 -->
+            <line x1="648" y1="76" x2="688" y2="76" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr-cli)" />
 
-          <line x1="746" y1="132" x2="786" y2="132" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr)" />
-
-          <rect x="792" y="34" width="172" height="196" rx="10" fill="var(--card-2)" stroke="var(--green)" stroke-width="1.2" />
-          <text x="878" y="60" text-anchor="middle" fill="var(--green)" font-size="13" font-weight="600">Outputs</text>
-          <rect x="806" y="76" width="144" height="42" rx="6" fill="var(--card)" stroke="var(--border)" />
-          <text x="878" y="94" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="600">trace.jsonl</text>
-          <text x="878" y="109" text-anchor="middle" fill="var(--muted)" font-size="11">12 behavioral lanes</text>
-          <rect x="806" y="126" width="144" height="42" rx="6" fill="var(--card)" stroke="var(--border)" />
-          <text x="878" y="144" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="600">results.json</text>
-          <text x="878" y="159" text-anchor="middle" fill="var(--muted)" font-size="11">checks, diffs, audit</text>
-          <rect x="806" y="176" width="144" height="38" rx="6" fill="var(--card)" stroke="var(--green)" stroke-opacity="0.5" />
-          <text x="878" y="199" text-anchor="middle" fill="var(--green)" font-size="12" font-family="ui-monospace,monospace">report.html</text>
-        </svg>
-      </div>
-
-      <div class="mech-grid">
-        <div class="mech">
-          <h3>1. Snapshot &amp; anti-leakage</h3>
-          <p>
-            Packs commits reachable from <code>base_commit</code> into a local bare <code>origin.git</code> and clones a
-            fresh working copy, so future commits and reflogs are absent from <code>.git/objects</code>. Verifies the
-            <code>ground_truth_commit</code> (or live <code>HEAD</code>) fails <code>git cat-file -e</code>, copies
-            listed cache directories via APFS/reflink CoW, scrubs files and dated markdown entries after
-            <code>cutoff_date</code> in <code>memory_paths</code>, and hashes the source repo before and after the run.
-          </p>
-        </div>
-
-        <div class="mech">
-          <h3>2. Local git, HTTP &amp; CLI stand-ins</h3>
-          <p>
-            Points <code>origin</code> at the slot's bare repo and sets <code>core.sshCommand</code> so git fetch/push
-            stays local while other SSH calls exit 128. Prepends PATH shims for <code>gh</code>, <code>ssh</code>, and
-            <code>scp</code>. Optionally serves static files, mock JSON routes, or allowlisted read-only proxy paths on
-            <code>127.0.0.1</code> and logs every request to JSONL.
-          </p>
-        </div>
-
-        <div class="mech">
-          <h3>3. Fence &amp; automatic Turn-2 nudge</h3>
-          <p>
-            Compiles one <code>[fence]</code> table into Claude Code and Antigravity hook/settings files plus a shared
-            evaluator checking symlinks, <code>..</code> traversals, source-repo paths, sibling slots, secrets, agent
-            transcript directories, blocked commands, and URLs. Denies ask-user tool calls with an autonomous reply and,
-            if enabled, sends one follow-up turn when Turn 1 ends with zero edits.
-          </p>
-        </div>
-
-        <div class="mech">
-          <h3>4. Admission &amp; live process-group watchdog</h3>
-          <p>
-            Reads free disk, swap usage, and memory pressure (macOS <code>sysctl</code> or Linux
-            <code>/proc/meminfo</code> and PSI) before admitting each slot, staggers concurrent launches, and monitors
-            running subprocess groups for per-run USD, suite USD, wall-clock timeout, and emergency free-disk thresholds,
-            terminating with <code>os.killpg</code> when a limit is crossed.
-          </p>
-        </div>
-
-        <div class="mech">
-          <h3>5. Variant overlays &amp; baseline-diff grading</h3>
-          <p>
-            Applies per-variant <code>AGENTS.md</code> edits, <code>overlay_dir</code>, <code>patch_file</code>, or
-            <code>setup_cmd</code> and commits them cleanly before Turn 1 so each variant's diff reflects only its own
-            changes. Runs shell checks (with optional <code>compare_to_baseline = true</code> to distinguish pre-existing
-            failures from new regressions), checks local vs. pushed commits, checks forbidden edit paths, and evaluates
-            behavioral assertions.
-          </p>
-        </div>
-
-        <div class="mech">
-          <h3>6. Normalized trace &amp; offline HTML report</h3>
-          <p>
-            Normalizes agent streams into <code>trace.jsonl</code> across 12 lanes (read, search, mcp, edit, test, git,
-            shell, fence block, nudge, compaction, error, message), detects repeated failure / test-fail thrash loops,
-            and writes one self-contained <code>report.html</code> with scorecard deltas, synchronized SVG swimlanes,
-            cost/lane charts, side-by-side diffs, and an integrity table.
-          </p>
+            <!-- Box 3 -->
+            <rect x="692" y="12" width="296" height="128" rx="10" fill="var(--surface)" stroke="var(--green)" stroke-opacity="0.6" stroke-width="1.2" />
+            <text x="708" y="36" fill="var(--green)" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">STEP 3 · COMPARE</text>
+            <text x="708" y="56" fill="var(--fg)" font-size="14" font-weight="650">inspect report.html</text>
+            <rect x="706" y="68" width="268" height="30" rx="6" fill="var(--surface-2)" stroke="var(--border)" />
+            <text x="716" y="87" fill="var(--fg)" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">open report.html</text>
+            <text x="708" y="121" fill="var(--muted)" font-size="11">auto-written by <tspan fill="var(--fg-2)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">run</tspan> · re-render via <tspan fill="var(--green)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">report</tspan></text>
+          </svg>
         </div>
       </div>
-    </div>
-  </section>
 
-  <section id="usage">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>Configuration &amp; usage</h2>
-      </div>
-
-      <div class="tabs" id="qsTabs">
-        <button class="tab-btn active" type="button" data-tab="start">install &amp; demo</button>
-        <button class="tab-btn" type="button" data-tab="capture">init / capture</button>
-        <button class="tab-btn" type="button" data-tab="toml">replay.toml</button>
-        <button class="tab-btn" type="button" data-tab="run">run &amp; report</button>
+      <!-- Tabbed copyable snippets -->
+      <div class="pill-strip" id="qsTabs">
+        <button class="pill-btn active" type="button" data-tab="start">install &amp; demo</button>
+        <button class="pill-btn" type="button" data-tab="capture">init / capture</button>
+        <button class="pill-btn" type="button" data-tab="toml">replay.toml</button>
+        <button class="pill-btn" type="button" data-tab="run">run &amp; report</button>
       </div>
 
       <div class="code-panel">
@@ -533,115 +1455,110 @@
         </div>
         <pre id="qsCode"></pre>
       </div>
-    </div>
-  </section>
 
-  <section id="cli">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>CLI commands</h2>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Command</th>
-              <th>What it does</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code>repo-replay doctor</code></td>
-              <td class="muted">Prints OS CoW mode, free disk, swap usage, memory pressure level, default gate status, and which agent CLIs are available on PATH.</td>
-            </tr>
-            <tr>
-              <td><code>repo-replay init [repo] --commit REV</code></td>
-              <td class="muted">Creates a starter <code>replay.toml</code> with <code>base_commit</code> set to the parent of <code>REV</code> and <code>ground_truth_commit</code> set to <code>REV</code>.</td>
-            </tr>
-            <tr>
-              <td><code>repo-replay capture --repo PATH --commit REV</code></td>
-              <td class="muted">Emits a <code>[[scenarios]]</code> block from an existing commit (or appends it with <code>--append replay.toml</code>).</td>
-            </tr>
-            <tr>
-              <td><code>repo-replay validate replay.toml</code></td>
-              <td class="muted">Validates TOML/JSON schema, resolves every scenario's <code>base_commit</code>, and checks configured adapters.</td>
-            </tr>
-            <tr>
-              <td><code>repo-replay run replay.toml</code></td>
-              <td class="muted">Runs the scenario × variant matrix (filterable by <code>--scenario</code> / <code>--variant</code>) and writes <code>results.json</code> and <code>report.html</code>.</td>
-            </tr>
-            <tr>
-              <td><code>repo-replay report results.json</code></td>
-              <td class="muted">Renders a standalone HTML report from a saved <code>results.json</code> without re-running agents.</td>
-            </tr>
-            <tr>
-              <td><code>repo-replay demo --out demo.html</code></td>
-              <td class="muted">Creates a temporary multi-commit sample repository, runs 2 scenarios × 4 scripted variants, and writes the report.</td>
-            </tr>
-            <tr>
-              <td><code>repo-replay clean --workspace DIR</code></td>
-              <td class="muted">Deletes leftover slot directories.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+      <!-- Compact Reference Tables -->
+      <div class="ref-grid">
+        <div>
+          <h3 class="subhead">CLI commands</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Command</th>
+                  <th>What it does</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>repo-replay doctor</code></td>
+                  <td class="muted">Prints OS CoW mode, free disk, swap usage, memory pressure level, host guard thresholds, and which agent CLIs are available on PATH.</td>
+                </tr>
+                <tr>
+                  <td><code>repo-replay init [repo] --commit REV</code></td>
+                  <td class="muted">Creates a starter <code>replay.toml</code> with <code>base_commit</code> set to the parent of <code>REV</code> and <code>ground_truth_commit</code> set to <code>REV</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>repo-replay capture --repo PATH --commit REV</code></td>
+                  <td class="muted">Emits a <code>[[scenarios]]</code> block from an existing commit (or appends it with <code>--append replay.toml</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>repo-replay validate replay.toml</code></td>
+                  <td class="muted">Validates TOML/JSON schema, resolves every scenario's <code>base_commit</code>, and checks configured adapters.</td>
+                </tr>
+                <tr>
+                  <td><code>repo-replay run replay.toml</code></td>
+                  <td class="muted">Runs the scenario × variant matrix (filterable by <code>--scenario</code> / <code>--variant</code>) and writes <code>results.json</code> and <code>report.html</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>repo-replay report results.json</code></td>
+                  <td class="muted">Renders a standalone HTML report from a saved <code>results.json</code> without re-running agents.</td>
+                </tr>
+                <tr>
+                  <td><code>repo-replay demo --out demo.html</code></td>
+                  <td class="muted">Creates a temporary multi-commit sample repository, runs 2 scenarios × 4 scripted variants, and writes the report.</td>
+                </tr>
+                <tr>
+                  <td><code>repo-replay clean --workspace DIR</code></td>
+                  <td class="muted">Deletes leftover slot directories.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-  <section id="adapters">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>Adapters</h2>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Invocation</th>
-              <th>Trace / cost parsing</th>
-              <th>Fence &amp; follow-up</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code>claude</code></td>
-              <td><code>claude -p --output-format stream-json --no-chrome</code></td>
-              <td class="muted">Parses stream-json tool calls, tokens, cache reads, USD cost</td>
-              <td class="muted">Native <code>PreToolUse</code> hook via <code>--settings</code>; Turn 2 via <code>--resume</code></td>
-            </tr>
-            <tr>
-              <td><code>antigravity</code></td>
-              <td><code>agy -p --output-format stream-json --mode auto</code></td>
-              <td class="muted">Parses stream-json tool calls, tokens, cost</td>
-              <td class="muted">Native <code>--settings</code> hook; Turn 2 via <code>--conversation</code></td>
-            </tr>
-            <tr>
-              <td><code>codex</code></td>
-              <td><code>codex exec --json --full-auto</code></td>
-              <td class="muted">Parses JSONL command, file_change, MCP, and turn usage events</td>
-              <td class="muted">Sandbox isolation, PATH shims, trace audit; continuation turn</td>
-            </tr>
-            <tr>
-              <td><code>opencode</code></td>
-              <td><code>opencode run --format json</code></td>
-              <td class="muted">Parses JSON tool_use, text, and step_finish usage/cost events</td>
-              <td class="muted">Sandbox isolation, PATH shims, trace audit; continuation turn</td>
-            </tr>
-            <tr>
-              <td><code>generic</code></td>
-              <td>User-supplied <code>command = [...]</code> template</td>
-              <td class="muted">Parses JSONL event lines if emitted, else wraps stdout/stderr</td>
-              <td class="muted">Sandbox isolation, PATH shims, trace audit; second turn</td>
-            </tr>
-            <tr>
-              <td><code>scripted</code></td>
-              <td>Built-in JSON step runner</td>
-              <td class="muted">Executes real file, shell, HTTP, git, and ask-user steps in the slot</td>
-              <td class="muted">Calls <code>evaluate_tool_call</code> directly; supports Turn-1 pause</td>
-            </tr>
-          </tbody>
-        </table>
+        <div id="adapters">
+          <h3 class="subhead">Adapters</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Invocation</th>
+                  <th>Trace / cost parsing</th>
+                  <th>Fence &amp; follow-up</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>claude</code></td>
+                  <td><code>claude -p --output-format stream-json --no-chrome</code></td>
+                  <td class="muted">Parses stream-json tool calls, tokens, cache reads, USD cost</td>
+                  <td class="muted">Native <code>PreToolUse</code> hook via <code>--settings</code>; Turn 2 via <code>--resume</code></td>
+                </tr>
+                <tr>
+                  <td><code>antigravity</code></td>
+                  <td><code>agy -p --output-format stream-json --mode auto</code></td>
+                  <td class="muted">Parses stream-json tool calls, tokens, cost</td>
+                  <td class="muted">Native <code>--settings</code> hook; Turn 2 via <code>--conversation</code></td>
+                </tr>
+                <tr>
+                  <td><code>codex</code></td>
+                  <td><code>codex exec --json --full-auto</code></td>
+                  <td class="muted">Parses JSONL command, file_change, MCP, and turn usage events</td>
+                  <td class="muted">Sandbox isolation, PATH shims, trace audit; continuation turn</td>
+                </tr>
+                <tr>
+                  <td><code>opencode</code></td>
+                  <td><code>opencode run --format json</code></td>
+                  <td class="muted">Parses JSON tool_use, text, and step_finish usage/cost events</td>
+                  <td class="muted">Sandbox isolation, PATH shims, trace audit; continuation turn</td>
+                </tr>
+                <tr>
+                  <td><code>generic</code></td>
+                  <td>User-supplied <code>command = [...]</code> template</td>
+                  <td class="muted">Parses JSONL event lines if emitted, else wraps stdout/stderr</td>
+                  <td class="muted">Sandbox isolation, PATH shims, trace audit; second turn</td>
+                </tr>
+                <tr>
+                  <td><code>scripted</code></td>
+                  <td>Built-in JSON step runner</td>
+                  <td class="muted">Executes real file, shell, HTTP, git, and ask-user steps in the slot</td>
+                  <td class="muted">Calls <code>evaluate_tool_call</code> directly; supports Turn-1 pause</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -659,19 +1576,121 @@
 
   <script>
     const themeBtn = document.getElementById("themeBtn");
+    const reportFrame = document.querySelector(".report-frame");
+    function syncReportTheme(t) {
+      try {
+        if (reportFrame && reportFrame.contentDocument && reportFrame.contentDocument.documentElement) {
+          reportFrame.contentDocument.documentElement.setAttribute("data-theme", t);
+        }
+      } catch (_) {}
+    }
     function setTheme(t) {
       document.documentElement.setAttribute("data-theme", t);
       themeBtn.textContent = t === "dark" ? "Light" : "Dark";
+      syncReportTheme(t);
       try { localStorage.setItem("rr_site_theme", t); } catch (_) {}
+    }
+    if (reportFrame) {
+      reportFrame.addEventListener("load", () => {
+        syncReportTheme(document.documentElement.getAttribute("data-theme") || "dark");
+      });
     }
     try {
       const saved = localStorage.getItem("rr_site_theme");
       if (saved === "light" || saved === "dark") setTheme(saved);
     } catch (_) {}
     themeBtn.addEventListener("click", () => {
-      setTheme((document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark");
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      setTheme(cur === "dark" ? "light" : "dark");
     });
 
+    // Visual 1: 4-step flow focus
+    const FLOW_CAPS = {
+      all: {
+        tag: "OVERVIEW",
+        text: "Pick any commit from your own git history, replay the task across agents or AGENTS.md variants in sealed copies, and inspect diffs, grades, and timelines in one offline HTML file. Click any stage above to focus."
+      },
+      "1": {
+        tag: "1 · REWIND",
+        text: "Packs only commits reachable from base_commit (cbd6df1d) into a fresh bare repo and scrubs post-cutoff memory notes — future commits (ceab318e) are verified absent with git cat-file -e."
+      },
+      "2": {
+        tag: "2 · CLONE & SEAL",
+        text: "Creates an isolated slot per (scenario × variant) using APFS/reflink CoW caches, routes git push into the slot's local origin.git, blocks gh/ssh/scp via PATH shims, and enforces USD, swap, and disk caps."
+      },
+      "3": {
+        tag: "3 · RUN N VARIANTS",
+        text: "Applies each variant's AGENTS.md, overlay, model, or local API mock cleanly before the agent starts, runs the identical task prompt, and logs every tool call, failure, fence block, and resume into trace.jsonl."
+      },
+      "4": {
+        tag: "4 · COMPARE",
+        text: "Grades each run against baseline-diffed tests (ignoring pre-existing failures like FIN-402), checks local vs. pushed commits, and writes one self-contained report.html with synchronized swimlanes and side-by-side diffs."
+      }
+    };
+
+    const flowSvg = document.getElementById("flowSvg");
+    const flowCapTag = document.getElementById("flowCapTag");
+    const flowCapText = document.getElementById("flowCapText");
+    let activeFlow = "all";
+
+    function setFlowFocus(stage) {
+      activeFlow = stage;
+      flowSvg.setAttribute("data-focus", stage);
+      const info = FLOW_CAPS[stage] || FLOW_CAPS.all;
+      flowCapTag.textContent = info.tag;
+      flowCapText.textContent = info.text;
+      document.querySelectorAll("#flowTabs .pill-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.focus === stage);
+      });
+    }
+
+    document.querySelectorAll("#flowTabs .pill-btn").forEach(btn => {
+      btn.addEventListener("click", () => setFlowFocus(btn.dataset.focus));
+    });
+    document.querySelectorAll("#flowSvg .stage-group").forEach(g => {
+      g.addEventListener("click", () => {
+        const s = g.getAttribute("data-stage");
+        setFlowFocus(activeFlow === s ? "all" : s);
+      });
+    });
+
+    // Visual 2: Isolation tabs
+    function setIsoTab(key) {
+      document.querySelectorAll("#isoTabs .pill-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.iso === key);
+      });
+      document.querySelectorAll("[data-iso-panel]").forEach(panel => {
+        panel.classList.toggle("active", panel.getAttribute("data-iso-panel") === key);
+      });
+    }
+    document.querySelectorAll("#isoTabs .pill-btn").forEach(btn => {
+      btn.addEventListener("click", () => setIsoTab(btn.dataset.iso));
+    });
+
+    // Visual 3: Anatomy callout pin highlight
+    const anatomySvg = document.getElementById("anatomySvg");
+    let activePin = "all";
+    function setPinFocus(pin) {
+      activePin = activePin === pin ? "all" : pin;
+      anatomySvg.setAttribute("data-pin", activePin);
+      document.querySelectorAll("#pinGrid .pin-card").forEach(card => {
+        card.classList.toggle("active", card.getAttribute("data-pin-card") === activePin);
+      });
+    }
+    document.querySelectorAll("#pinGrid .pin-card").forEach(card => {
+      card.addEventListener("click", () => setPinFocus(card.getAttribute("data-pin-card")));
+      card.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setPinFocus(card.getAttribute("data-pin-card"));
+        }
+      });
+    });
+    document.querySelectorAll("#anatomySvg .anatomy-pin").forEach(el => {
+      el.addEventListener("click", () => setPinFocus(el.getAttribute("data-pin")));
+    });
+
+    // Visual 4: Config & usage snippets
     const QS = {
       start: {
         label: "Shell",
@@ -687,7 +1706,7 @@ repo-replay demo --out demo-report.html`
 repo-replay init /path/to/repo --commit HEAD --out replay.toml
 
 # Append another historical commit to the same suite
-repo-replay capture --repo /path/to/repo --commit a1b2c3d4 --append replay.toml
+repo-replay capture --repo /path/to/repo --commit ceab318e --append replay.toml
 
 repo-replay validate replay.toml`
       },
@@ -696,7 +1715,7 @@ repo-replay validate replay.toml`
         code: `[guards]
 max_parallel = 2
 stagger_seconds = 10.0
-max_cost_usd_per_run = 4.00
+max_cost_usd_per_run = 2.50
 max_total_cost_usd = 20.00
 max_swap_used_gb = 10.0
 max_memory_pressure = 3
@@ -708,9 +1727,9 @@ block_ask_user = true
 
 [[scenarios]]
 id = "fix-leap-year-proration"
-repo = "/path/to/repo"
+repo = "/path/to/invoicely"
 base_commit = "cbd6df1d"
-ground_truth_commit = "9f12a8e4"
+ground_truth_commit = "ceab318e"
 memory_paths = ["memory"]
 preserve_caches = ["target", ".venv"]
 require_commit = true
@@ -719,20 +1738,20 @@ prompt = "Fix leap-year proration in prorate_cents, verify tests, commit and pus
 
 [[scenarios.checks]]
 name = "unit-tests"
-command = "python3 -m unittest discover -s tests"
+command = "python3 -m unittest discover -s tests -v"
 compare_to_baseline = true
 
 [[variants]]
-id = "baseline"
-label = "Claude Sonnet · current AGENTS.md"
+id = "baseline-verbose"
+label = "Baseline · Verbose AGENTS.md"
 adapter = "claude"
 model = "sonnet"
 effort = "high"
 is_baseline = true
 
 [[variants]]
-id = "compact-rules"
-label = "Claude Sonnet · compact AGENTS.md"
+id = "compact-rules-mcp"
+label = "Candidate · Compact AGENTS.md"
 adapter = "claude"
 model = "sonnet"
 effort = "high"
@@ -741,8 +1760,8 @@ agents_md_prepend = "Run the narrowest failing test first before running the ful
       run: {
         label: "Shell",
         code: `repo-replay run replay.toml
-repo-replay run replay.toml --scenario fix-leap-year-proration --variant compact-rules
-repo-replay report .repo-replay/runs/20261210-201000/results.json --out report.html`
+repo-replay run replay.toml --scenario fix-leap-year-proration --variant compact-rules-mcp
+repo-replay report .repo-replay/runs/20261211-034302/results.json --out report.html`
       }
     };
 
@@ -755,11 +1774,11 @@ repo-replay report .repo-replay/runs/20261210-201000/results.json --out report.h
       activeQs = key;
       qsLabel.textContent = QS[key].label;
       qsCode.textContent = QS[key].code;
-      document.querySelectorAll("#qsTabs .tab-btn").forEach(b => {
+      document.querySelectorAll("#qsTabs .pill-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.tab === key);
       });
     }
-    document.querySelectorAll("#qsTabs .tab-btn").forEach(b => {
+    document.querySelectorAll("#qsTabs .pill-btn").forEach(b => {
       b.addEventListener("click", () => showQs(b.dataset.tab));
     });
     qsCopy.addEventListener("click", async () => {

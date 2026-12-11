@@ -994,6 +994,11 @@ table.score-table {
   vertical-align: middle;
 }
 
+@media (max-width: 1180px) {
+  .score-table th { padding: 8px 8px; font-size: 10.5px; }
+  .score-table td { padding: 9px 8px; font-size: 12px; }
+}
+
 .score-table tbody tr {
   cursor: pointer;
   transition: background 0.1s ease;
