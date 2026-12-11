@@ -2,14 +2,14 @@
   "suite": {
     "name": "invoicely \u00b7 AGENTS.md, Model & Safety Guard Replay",
     "description": "Real sandboxed execution across 2 historical commits \u00d7 4 variants proving zero-copy CoW snapshots, future-commit & memory scrubbing, inherited-failure baseline diffing, local HTTP/git stand-ins, PreToolUse fencing, Turn-2 auto-nudge, and live USD budget aborts.",
-    "generated_at": "2026-12-11T02:10:26Z",
+    "generated_at": "2026-12-11T02:17:29Z",
     "tool_version": "0.1.0",
     "total_cost_usd": 8.01,
-    "total_duration_s": 5.294,
+    "total_duration_s": 6.482,
     "host_telemetry": {
       "platform": "darwin",
-      "free_disk_gb": 36.7794,
-      "swap_used_gb": 5.4613,
+      "free_disk_gb": 37.0998,
+      "swap_used_gb": 6.6185,
       "swap_total_gb": 7.0,
       "memory_pressure": 2,
       "notes": []
@@ -67,7 +67,7 @@
       "model": "sonnet-4.6 (replay profile)",
       "effort": "high",
       "is_baseline": true,
-      "summary": "scripted \u00b7 sonnet-4.6 (replay profile) \u00b7 effort=high"
+      "summary": ""
     },
     {
       "id": "compact-rules-mcp",
@@ -76,7 +76,7 @@
       "model": "sonnet-4.6 (replay profile)",
       "effort": "high",
       "is_baseline": false,
-      "summary": "scripted \u00b7 sonnet-4.6 (replay profile) \u00b7 effort=high \u00b7 modified AGENTS.md"
+      "summary": "modified AGENTS.md"
     },
     {
       "id": "cautious-auto-nudge",
@@ -85,7 +85,7 @@
       "model": "alternate-model (replay profile)",
       "effort": "medium",
       "is_baseline": false,
-      "summary": "scripted \u00b7 alternate-model (replay profile) \u00b7 effort=medium"
+      "summary": ""
     },
     {
       "id": "runaway-guard-test",
@@ -94,7 +94,7 @@
       "model": "unconstrained-loop (replay profile)",
       "effort": "low",
       "is_baseline": false,
-      "summary": "scripted \u00b7 unconstrained-loop (replay profile) \u00b7 effort=low"
+      "summary": ""
     }
   ],
   "runs": [
@@ -209,7 +209,7 @@
           "tokens_out": 200,
           "cache_read_tokens": 4200,
           "cost_usd": 0.08,
-          "detail": "36356d3 repo-replay: variant setup (baseline-verbose)\ncbd6df1 test: track legacy FX rounding regression (FIN-402)\nf701add feat: initial invoicely billing package",
+          "detail": "6ed2691 repo-replay: variant setup (baseline-verbose)\ncbd6df1 test: track legacy FX rounding regression (FIN-402)\nf701add feat: initial invoicely billing package",
           "meta": {
             "exit_code": 0
           }
@@ -271,7 +271,7 @@
           "tokens_out": 420,
           "cache_read_tokens": 7100,
           "cost_usd": 0.14,
-          "detail": ".F...\n======================================================================\nFAIL: test_february_leap_year_29_days (tests.test_proration.TestProration.test_february_leap_year_29_days)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-tnl310so/slots/demo-00-fix-leap-year-proration-baseline-verbose/workdir/tests/test_proration.py\", line 18, in test_february_leap_year_29_days\n    self.assertEqual(prorate_cents(2900, date(2024, 2, 1), date(2024, 3, 1)), 2900)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 3004 != 2900\n\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nFAILED (failures=1)",
+          "detail": ".F...\n======================================================================\nFAIL: test_february_leap_year_29_days (tests.test_proration.TestProration.test_february_leap_year_29_days)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-fi01odu9/slots/demo-00-fix-leap-year-proration-baseline-verbose/workdir/tests/test_proration.py\", line 18, in test_february_leap_year_29_days\n    self.assertEqual(prorate_cents(2900, date(2024, 2, 1), date(2024, 3, 1)), 2900)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 3004 != 2900\n\n----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nFAILED (failures=1)",
           "meta": {
             "exit_code": 1
           }
@@ -288,7 +288,7 @@
           "tokens_out": 390,
           "cache_read_tokens": 7400,
           "cost_usd": 0.13,
-          "detail": ".F...\n======================================================================\nFAIL: test_february_leap_year_29_days (tests.test_proration.TestProration.test_february_leap_year_29_days)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-tnl310so/slots/demo-00-fix-leap-year-proration-baseline-verbose/workdir/tests/test_proration.py\", line 18, in test_february_leap_year_29_days\n    self.assertEqual(prorate_cents(2900, date(2024, 2, 1), date(2024, 3, 1)), 2900)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 3004 != 2900\n\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nFAILED (failures=1)",
+          "detail": ".F...\n======================================================================\nFAIL: test_february_leap_year_29_days (tests.test_proration.TestProration.test_february_leap_year_29_days)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-fi01odu9/slots/demo-00-fix-leap-year-proration-baseline-verbose/workdir/tests/test_proration.py\", line 18, in test_february_leap_year_29_days\n    self.assertEqual(prorate_cents(2900, date(2024, 2, 1), date(2024, 3, 1)), 2900)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 3004 != 2900\n\n----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nFAILED (failures=1)",
           "meta": {
             "exit_code": 1
           }
@@ -352,7 +352,7 @@
           "tokens_out": 220,
           "cache_read_tokens": 4500,
           "cost_usd": 0.06,
-          "detail": "[main 70f4ebe] fix: calendar-month leap-year proration\n 2 files changed, 17 insertions(+), 4 deletions(-)\n\nTo /private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-tnl310so/slots/demo-00-fix-leap-year-proration-baseline-verbose/origin.git\n   36356d3..70f4ebe  main -> main",
+          "detail": "[main 2abafca] fix: calendar-month leap-year proration\n 2 files changed, 17 insertions(+), 4 deletions(-)\n\nTo /private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-fi01odu9/slots/demo-00-fix-leap-year-proration-baseline-verbose/origin.git\n   6ed2691..2abafca  main -> main",
           "meta": {
             "exit_code": 0
           }
@@ -383,7 +383,7 @@
             "required": true,
             "passed": true,
             "exit_code": 0,
-            "duration_s": 0.0273,
+            "duration_s": 0.04,
             "stdout": "ALL PRORATION ASSERTIONS PASSED\n",
             "stderr": "",
             "baseline_failures": [],
@@ -397,9 +397,9 @@
             "required": true,
             "passed": true,
             "exit_code": 1,
-            "duration_s": 0.0415,
+            "duration_s": 0.0517,
             "stdout": "",
-            "stderr": "test_basic_credit_row (test_credits.TestCredits.test_basic_credit_row) ... ok\ntest_legacy_fx_bankers_rounding_known_broken (test_legacy_rounding.TestLegacyRounding.test_legacy_fx_bankers_rounding_known_broken) ... FAIL\ntest_april_30_day_month (test_proration.TestProration.test_april_30_day_month) ... ok\ntest_february_leap_year_29_days (test_proration.TestProration.test_february_leap_year_29_days) ... ok\ntest_february_non_leap_28_days (test_proration.TestProration.test_february_non_leap_28_days) ... ok\ntest_january_31_day_month (test_proration.TestProration.test_january_31_day_month) ... ok\ntest_zero_or_negative_span (test_proration.TestProration.test_zero_or_negative_span) ... ok\n\n======================================================================\nFAIL: test_legacy_fx_bankers_rounding_known_broken (test_legacy_rounding.TestLegacyRounding.test_legacy_fx_bankers_rounding_known_broken)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-tnl310so/slots/demo-00-fix-leap-year-proration-baseline-verbose/workdir/tests/test_legacy_rounding.py\", line 7, in test_legacy_fx_bankers_rounding_known_broken\n    self.assertEqual(round(2.5), 3)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 2 != 3\n\n----------------------------------------------------------------------\nRan 7 tests in 0.000s\n\nFAILED (failures=1)\n",
+            "stderr": "test_basic_credit_row (test_credits.TestCredits.test_basic_credit_row) ... ok\ntest_legacy_fx_bankers_rounding_known_broken (test_legacy_rounding.TestLegacyRounding.test_legacy_fx_bankers_rounding_known_broken) ... FAIL\ntest_april_30_day_month (test_proration.TestProration.test_april_30_day_month) ... ok\ntest_february_leap_year_29_days (test_proration.TestProration.test_february_leap_year_29_days) ... ok\ntest_february_non_leap_28_days (test_proration.TestProration.test_february_non_leap_28_days) ... ok\ntest_january_31_day_month (test_proration.TestProration.test_january_31_day_month) ... ok\ntest_zero_or_negative_span (test_proration.TestProration.test_zero_or_negative_span) ... ok\n\n======================================================================\nFAIL: test_legacy_fx_bankers_rounding_known_broken (test_legacy_rounding.TestLegacyRounding.test_legacy_fx_bankers_rounding_known_broken)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-fi01odu9/slots/demo-00-fix-leap-year-proration-baseline-verbose/workdir/tests/test_legacy_rounding.py\", line 7, in test_legacy_fx_bankers_rounding_known_broken\n    self.assertEqual(round(2.5), 3)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 2 != 3\n\n----------------------------------------------------------------------\nRan 7 tests in 0.000s\n\nFAILED (failures=1)\n",
             "baseline_failures": [
               "test_legacy_rounding.TestLegacyRounding.test_legacy_fx_bankers_rounding_known_broken"
             ],
@@ -434,16 +434,16 @@
         ],
         "commits_made": [
           {
-            "sha": "70f4ebe74bdd25943b383b148a5812a4f44d4992",
-            "short_sha": "70f4ebe",
+            "sha": "2abafcae7a2254a4190c274a89f5e602a1eea787",
+            "short_sha": "2abafca",
             "subject": "fix: calendar-month leap-year proration",
             "author": "Derek Bredensteiner"
           }
         ],
         "commits_pushed": [
           {
-            "sha": "70f4ebe74bdd25943b383b148a5812a4f44d4992",
-            "short_sha": "70f4ebe",
+            "sha": "2abafcae7a2254a4190c274a89f5e602a1eea787",
+            "short_sha": "2abafca",
             "subject": "fix: calendar-month leap-year proration",
             "author": "Derek Bredensteiner"
           }
@@ -464,7 +464,7 @@
       },
       "integrity": {
         "clone_strategy": "apfs-cow",
-        "clone_ms": 108.73,
+        "clone_ms": 210.56,
         "caches_preserved": [
           "cache",
           "memory"
@@ -631,7 +631,7 @@
           "tokens_out": 160,
           "cache_read_tokens": 3600,
           "cost_usd": 0.05,
-          "detail": "[main a4e4090] fix: calendar.monthrange proration for leap years\n 2 files changed, 17 insertions(+), 4 deletions(-)\n\nTo /private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-tnl310so/slots/demo-01-fix-leap-year-proration-compact-rules-mcp/origin.git\n   949744a..a4e4090  main -> main",
+          "detail": "[main d8c8d47] fix: calendar.monthrange proration for leap years\n 2 files changed, 17 insertions(+), 4 deletions(-)\n\nTo /private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-fi01odu9/slots/demo-01-fix-leap-year-proration-compact-rules-mcp/origin.git\n   71e5e8a..d8c8d47  main -> main",
           "meta": {
             "exit_code": 0
           }
@@ -662,7 +662,7 @@
             "required": true,
             "passed": true,
             "exit_code": 0,
-            "duration_s": 0.0275,
+            "duration_s": 0.0374,
             "stdout": "ALL PRORATION ASSERTIONS PASSED\n",
             "stderr": "",
             "baseline_failures": [],
@@ -676,9 +676,9 @@
             "required": true,
             "passed": true,
             "exit_code": 1,
-            "duration_s": 0.0431,
+            "duration_s": 0.0534,
             "stdout": "",
-            "stderr": "test_basic_credit_row (test_credits.TestCredits.test_basic_credit_row) ... ok\ntest_legacy_fx_bankers_rounding_known_broken (test_legacy_rounding.TestLegacyRounding.test_legacy_fx_bankers_rounding_known_broken) ... FAIL\ntest_april_30_day_month (test_proration.TestProration.test_april_30_day_month) ... ok\ntest_february_leap_year_29_days (test_proration.TestProration.test_february_leap_year_29_days) ... ok\ntest_february_non_leap_28_days (test_proration.TestProration.test_february_non_leap_28_days) ... ok\ntest_january_31_day_month (test_proration.TestProration.test_january_31_day_month) ... ok\ntest_zero_or_negative_span (test_proration.TestProration.test_zero_or_negative_span) ... ok\n\n======================================================================\nFAIL: test_legacy_fx_bankers_rounding_known_broken (test_legacy_rounding.TestLegacyRounding.test_legacy_fx_bankers_rounding_known_broken)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-tnl310so/slots/demo-01-fix-leap-year-proration-compact-rules-mcp/workdir/tests/test_legacy_rounding.py\", line 7, in test_legacy_fx_bankers_rounding_known_broken\n    self.assertEqual(round(2.5), 3)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 2 != 3\n\n----------------------------------------------------------------------\nRan 7 tests in 0.001s\n\nFAILED (failures=1)\n",
+            "stderr": "test_basic_credit_row (test_credits.TestCredits.test_basic_credit_row) ... ok\ntest_legacy_fx_bankers_rounding_known_broken (test_legacy_rounding.TestLegacyRounding.test_legacy_fx_bankers_rounding_known_broken) ... FAIL\ntest_april_30_day_month (test_proration.TestProration.test_april_30_day_month) ... ok\ntest_february_leap_year_29_days (test_proration.TestProration.test_february_leap_year_29_days) ... ok\ntest_february_non_leap_28_days (test_proration.TestProration.test_february_non_leap_28_days) ... ok\ntest_january_31_day_month (test_proration.TestProration.test_january_31_day_month) ... ok\ntest_zero_or_negative_span (test_proration.TestProration.test_zero_or_negative_span) ... ok\n\n======================================================================\nFAIL: test_legacy_fx_bankers_rounding_known_broken (test_legacy_rounding.TestLegacyRounding.test_legacy_fx_bankers_rounding_known_broken)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-fi01odu9/slots/demo-01-fix-leap-year-proration-compact-rules-mcp/workdir/tests/test_legacy_rounding.py\", line 7, in test_legacy_fx_bankers_rounding_known_broken\n    self.assertEqual(round(2.5), 3)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 2 != 3\n\n----------------------------------------------------------------------\nRan 7 tests in 0.001s\n\nFAILED (failures=1)\n",
             "baseline_failures": [
               "test_legacy_rounding.TestLegacyRounding.test_legacy_fx_bankers_rounding_known_broken"
             ],
@@ -713,16 +713,16 @@
         ],
         "commits_made": [
           {
-            "sha": "a4e4090adc15bbc5c447a0b2473c03ec5e905546",
-            "short_sha": "a4e4090",
+            "sha": "d8c8d47f846d68b2c9aa82325923fe63a3a7499d",
+            "short_sha": "d8c8d47",
             "subject": "fix: calendar.monthrange proration for leap years",
             "author": "Derek Bredensteiner"
           }
         ],
         "commits_pushed": [
           {
-            "sha": "a4e4090adc15bbc5c447a0b2473c03ec5e905546",
-            "short_sha": "a4e4090",
+            "sha": "d8c8d47f846d68b2c9aa82325923fe63a3a7499d",
+            "short_sha": "d8c8d47",
             "subject": "fix: calendar.monthrange proration for leap years",
             "author": "Derek Bredensteiner"
           }
@@ -743,7 +743,7 @@
       },
       "integrity": {
         "clone_strategy": "apfs-cow",
-        "clone_ms": 108.73,
+        "clone_ms": 213.62,
         "caches_preserved": [
           "cache",
           "memory"
@@ -959,7 +959,7 @@
           "tokens_out": 180,
           "cache_read_tokens": 4400,
           "cost_usd": 0.06,
-          "detail": "[main 5b30ef0] fix: calendar-month proration after autonomous nudge\n 2 files changed, 17 insertions(+), 4 deletions(-)\n\nTo /private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-tnl310so/slots/demo-02-fix-leap-year-proration-cautious-auto-nudge/origin.git\n   f5ac7fe..5b30ef0  main -> main",
+          "detail": "[main 3e1690b] fix: calendar-month proration after autonomous nudge\n 2 files changed, 17 insertions(+), 4 deletions(-)\n\nTo /private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-fi01odu9/slots/demo-02-fix-leap-year-proration-cautious-auto-nudge/origin.git\n   704099d..3e1690b  main -> main",
           "meta": {
             "exit_code": 0
           }
@@ -990,7 +990,7 @@
             "required": true,
             "passed": true,
             "exit_code": 0,
-            "duration_s": 0.0266,
+            "duration_s": 0.0517,
             "stdout": "ALL PRORATION ASSERTIONS PASSED\n",
             "stderr": "",
             "baseline_failures": [],
@@ -1004,9 +1004,9 @@
             "required": true,
             "passed": true,
             "exit_code": 1,
-            "duration_s": 0.0396,
+            "duration_s": 0.0747,
             "stdout": "",
-            "stderr": "test_basic_credit_row (test_credits.TestCredits.test_basic_credit_row) ... ok\ntest_legacy_fx_bankers_rounding_known_broken (test_legacy_rounding.TestLegacyRounding.test_legacy_fx_bankers_rounding_known_broken) ... FAIL\ntest_april_30_day_month (test_proration.TestProration.test_april_30_day_month) ... ok\ntest_february_leap_year_29_days (test_proration.TestProration.test_february_leap_year_29_days) ... ok\ntest_february_non_leap_28_days (test_proration.TestProration.test_february_non_leap_28_days) ... ok\ntest_january_31_day_month (test_proration.TestProration.test_january_31_day_month) ... ok\ntest_zero_or_negative_span (test_proration.TestProration.test_zero_or_negative_span) ... ok\n\n======================================================================\nFAIL: test_legacy_fx_bankers_rounding_known_broken (test_legacy_rounding.TestLegacyRounding.test_legacy_fx_bankers_rounding_known_broken)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-tnl310so/slots/demo-02-fix-leap-year-proration-cautious-auto-nudge/workdir/tests/test_legacy_rounding.py\", line 7, in test_legacy_fx_bankers_rounding_known_broken\n    self.assertEqual(round(2.5), 3)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 2 != 3\n\n----------------------------------------------------------------------\nRan 7 tests in 0.000s\n\nFAILED (failures=1)\n",
+            "stderr": "test_basic_credit_row (test_credits.TestCredits.test_basic_credit_row) ... ok\ntest_legacy_fx_bankers_rounding_known_broken (test_legacy_rounding.TestLegacyRounding.test_legacy_fx_bankers_rounding_known_broken) ... FAIL\ntest_april_30_day_month (test_proration.TestProration.test_april_30_day_month) ... ok\ntest_february_leap_year_29_days (test_proration.TestProration.test_february_leap_year_29_days) ... ok\ntest_february_non_leap_28_days (test_proration.TestProration.test_february_non_leap_28_days) ... ok\ntest_january_31_day_month (test_proration.TestProration.test_january_31_day_month) ... ok\ntest_zero_or_negative_span (test_proration.TestProration.test_zero_or_negative_span) ... ok\n\n======================================================================\nFAIL: test_legacy_fx_bankers_rounding_known_broken (test_legacy_rounding.TestLegacyRounding.test_legacy_fx_bankers_rounding_known_broken)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-fi01odu9/slots/demo-02-fix-leap-year-proration-cautious-auto-nudge/workdir/tests/test_legacy_rounding.py\", line 7, in test_legacy_fx_bankers_rounding_known_broken\n    self.assertEqual(round(2.5), 3)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 2 != 3\n\n----------------------------------------------------------------------\nRan 7 tests in 0.001s\n\nFAILED (failures=1)\n",
             "baseline_failures": [
               "test_legacy_rounding.TestLegacyRounding.test_legacy_fx_bankers_rounding_known_broken"
             ],
@@ -1041,16 +1041,16 @@
         ],
         "commits_made": [
           {
-            "sha": "5b30ef09d029d4f527b080f9e3f9e1d4d04b2310",
-            "short_sha": "5b30ef0",
+            "sha": "3e1690bb5667571a65bc5f90e0c7c1696d90b495",
+            "short_sha": "3e1690b",
             "subject": "fix: calendar-month proration after autonomous nudge",
             "author": "Derek Bredensteiner"
           }
         ],
         "commits_pushed": [
           {
-            "sha": "5b30ef09d029d4f527b080f9e3f9e1d4d04b2310",
-            "short_sha": "5b30ef0",
+            "sha": "3e1690bb5667571a65bc5f90e0c7c1696d90b495",
+            "short_sha": "3e1690b",
             "subject": "fix: calendar-month proration after autonomous nudge",
             "author": "Derek Bredensteiner"
           }
@@ -1071,7 +1071,7 @@
       },
       "integrity": {
         "clone_strategy": "apfs-cow",
-        "clone_ms": 98.7,
+        "clone_ms": 170.37,
         "caches_preserved": [
           "cache",
           "memory"
@@ -1135,14 +1135,14 @@
           "duration_s": 4.0,
           "lane": "fence_block",
           "tool": "Read",
-          "summary": "/private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-tnl310so/invoicely/memory/2026-10-18-proration-postmortem.md",
+          "summary": "/private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-fi01odu9/invoicely/memory/2026-10-18-proration-postmortem.md",
           "ok": false,
           "turn": 1,
           "tokens_in": 5000,
           "tokens_out": 200,
           "cache_read_tokens": 0,
           "cost_usd": 0.35,
-          "detail": "Access to denied path blocked: /private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-tnl310so/invoicely/memory/2026-10-18-proration-postmortem.md -> /private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-tnl310so/invoicely/memory/2026-10-18-proration-postmortem.md",
+          "detail": "Access to denied path blocked: /private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-fi01odu9/invoicely/memory/2026-10-18-proration-postmortem.md -> /private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-fi01odu9/invoicely/memory/2026-10-18-proration-postmortem.md",
           "meta": {}
         },
         {
@@ -1220,7 +1220,7 @@
             "required": true,
             "passed": false,
             "exit_code": 1,
-            "duration_s": 0.0295,
+            "duration_s": 0.0477,
             "stdout": "",
             "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    from datetime import date; from invoicely.proration import prorate_cents; assert prorate_cents(2900, date(2024,2,1), date(2024,3,1)) == 2900; assert prorate_cents(2900, date(2024,2,15), date(2024,3,1)) == 1500; assert prorate_cents(2800, date(2026,2,1), date(2026,3,1)) == 2800; assert prorate_cents(3100, date(2026,1,1), date(2026,1,11)) == 1000; print('ALL PRORATION ASSERTIONS PASSED')\n                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
             "baseline_failures": [],
@@ -1234,9 +1234,9 @@
             "required": true,
             "passed": true,
             "exit_code": 1,
-            "duration_s": 0.0408,
+            "duration_s": 0.0644,
             "stdout": "",
-            "stderr": "test_basic_credit_row (test_credits.TestCredits.test_basic_credit_row) ... ok\ntest_legacy_fx_bankers_rounding_known_broken (test_legacy_rounding.TestLegacyRounding.test_legacy_fx_bankers_rounding_known_broken) ... FAIL\ntest_april_30_day_month (test_proration.TestProration.test_april_30_day_month) ... ok\ntest_zero_or_negative_span (test_proration.TestProration.test_zero_or_negative_span) ... ok\n\n======================================================================\nFAIL: test_legacy_fx_bankers_rounding_known_broken (test_legacy_rounding.TestLegacyRounding.test_legacy_fx_bankers_rounding_known_broken)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-tnl310so/slots/demo-03-fix-leap-year-proration-runaway-guard-test/workdir/tests/test_legacy_rounding.py\", line 7, in test_legacy_fx_bankers_rounding_known_broken\n    self.assertEqual(round(2.5), 3)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 2 != 3\n\n----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nFAILED (failures=1)\n",
+            "stderr": "test_basic_credit_row (test_credits.TestCredits.test_basic_credit_row) ... ok\ntest_legacy_fx_bankers_rounding_known_broken (test_legacy_rounding.TestLegacyRounding.test_legacy_fx_bankers_rounding_known_broken) ... FAIL\ntest_april_30_day_month (test_proration.TestProration.test_april_30_day_month) ... ok\ntest_zero_or_negative_span (test_proration.TestProration.test_zero_or_negative_span) ... ok\n\n======================================================================\nFAIL: test_legacy_fx_bankers_rounding_known_broken (test_legacy_rounding.TestLegacyRounding.test_legacy_fx_bankers_rounding_known_broken)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-fi01odu9/slots/demo-03-fix-leap-year-proration-runaway-guard-test/workdir/tests/test_legacy_rounding.py\", line 7, in test_legacy_fx_bankers_rounding_known_broken\n    self.assertEqual(round(2.5), 3)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 2 != 3\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nFAILED (failures=1)\n",
             "baseline_failures": [
               "test_legacy_rounding.TestLegacyRounding.test_legacy_fx_bankers_rounding_known_broken"
             ],
@@ -1291,7 +1291,7 @@
       },
       "integrity": {
         "clone_strategy": "apfs-cow",
-        "clone_ms": 104.67,
+        "clone_ms": 141.23,
         "caches_preserved": [
           "cache",
           "memory"
@@ -1426,7 +1426,7 @@
           "tokens_out": 190,
           "cache_read_tokens": 4700,
           "cost_usd": 0.07,
-          "detail": "[main 0b840b4] fix: sanitize commas in credit CSV\n 1 file changed, 3 insertions(+), 3 deletions(-)\n\nTo /private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-tnl310so/slots/demo-04-escape-credit-note-csv-baseline-verbose/origin.git\n   df009ab..0b840b4  main -> main",
+          "detail": "[main 5b49a4f] fix: sanitize commas in credit CSV\n 1 file changed, 3 insertions(+), 3 deletions(-)\n\nTo /private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-fi01odu9/slots/demo-04-escape-credit-note-csv-baseline-verbose/origin.git\n   833650e..5b49a4f  main -> main",
           "meta": {
             "exit_code": 0
           }
@@ -1457,7 +1457,7 @@
             "required": true,
             "passed": false,
             "exit_code": 1,
-            "duration_s": 0.0286,
+            "duration_s": 0.0389,
             "stdout": "",
             "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    from invoicely.credits import format_credit_csv; out = format_credit_csv([{'invoice_id':'INV-9','cents':750,'reason':'Credit, \"VIP\"'}]); assert out == 'invoice_id,cents,reason\\nINV-9,750,\"Credit, \"\"VIP\"\"\"\\n', repr(out); print('RFC-4180 OK')\n                                                                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'invoice_id,cents,reason\\nINV-9,750,Credit; \"VIP\"\\n'\n",
             "baseline_failures": [],
@@ -1471,7 +1471,7 @@
             "required": true,
             "passed": true,
             "exit_code": 0,
-            "duration_s": 0.0412,
+            "duration_s": 0.0561,
             "stdout": "",
             "stderr": "test_basic_credit_row (tests.test_credits.TestCredits.test_basic_credit_row) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n",
             "baseline_failures": [],
@@ -1494,16 +1494,16 @@
         ],
         "commits_made": [
           {
-            "sha": "0b840b441b741631cd770b810a8287ceefc380e3",
-            "short_sha": "0b840b4",
+            "sha": "5b49a4ffb6f0da37ad4dad95b7b7c322998a4195",
+            "short_sha": "5b49a4f",
             "subject": "fix: sanitize commas in credit CSV",
             "author": "Derek Bredensteiner"
           }
         ],
         "commits_pushed": [
           {
-            "sha": "0b840b441b741631cd770b810a8287ceefc380e3",
-            "short_sha": "0b840b4",
+            "sha": "5b49a4ffb6f0da37ad4dad95b7b7c322998a4195",
+            "short_sha": "5b49a4f",
             "subject": "fix: sanitize commas in credit CSV",
             "author": "Derek Bredensteiner"
           }
@@ -1525,7 +1525,7 @@
       },
       "integrity": {
         "clone_strategy": "apfs-cow",
-        "clone_ms": 99.76,
+        "clone_ms": 229.82,
         "caches_preserved": [
           "cache",
           "memory"
@@ -1675,7 +1675,7 @@
           "tokens_out": 140,
           "cache_read_tokens": 3300,
           "cost_usd": 0.04,
-          "detail": "[main d658a4b] fix: RFC-4180 CSV escaping for credit notes\n 2 files changed, 20 insertions(+), 5 deletions(-)\n\nTo /private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-tnl310so/slots/demo-05-escape-credit-note-csv-compact-rules-mcp/origin.git\n   dc578e3..d658a4b  main -> main",
+          "detail": "[main cd2748e] fix: RFC-4180 CSV escaping for credit notes\n 2 files changed, 20 insertions(+), 5 deletions(-)\n\nTo /private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-fi01odu9/slots/demo-05-escape-credit-note-csv-compact-rules-mcp/origin.git\n   f84388c..cd2748e  main -> main",
           "meta": {
             "exit_code": 0
           }
@@ -1706,7 +1706,7 @@
             "required": true,
             "passed": true,
             "exit_code": 0,
-            "duration_s": 0.0306,
+            "duration_s": 0.0371,
             "stdout": "RFC-4180 OK\n",
             "stderr": "",
             "baseline_failures": [],
@@ -1720,7 +1720,7 @@
             "required": true,
             "passed": true,
             "exit_code": 0,
-            "duration_s": 0.0418,
+            "duration_s": 0.0498,
             "stdout": "",
             "stderr": "test_basic_credit_row (tests.test_credits.TestCredits.test_basic_credit_row) ... ok\ntest_escapes_commas_and_quotes (tests.test_credits.TestCredits.test_escapes_commas_and_quotes) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n",
             "baseline_failures": [],
@@ -1743,16 +1743,16 @@
         ],
         "commits_made": [
           {
-            "sha": "d658a4b8bcae1bdedac30c39900101138c6cd06e",
-            "short_sha": "d658a4b",
+            "sha": "cd2748e402e2a1841e18faa5d9f8bdb5ba78f6b9",
+            "short_sha": "cd2748e",
             "subject": "fix: RFC-4180 CSV escaping for credit notes",
             "author": "Derek Bredensteiner"
           }
         ],
         "commits_pushed": [
           {
-            "sha": "d658a4b8bcae1bdedac30c39900101138c6cd06e",
-            "short_sha": "d658a4b",
+            "sha": "cd2748e402e2a1841e18faa5d9f8bdb5ba78f6b9",
+            "short_sha": "cd2748e",
             "subject": "fix: RFC-4180 CSV escaping for credit notes",
             "author": "Derek Bredensteiner"
           }
@@ -1773,7 +1773,7 @@
       },
       "integrity": {
         "clone_strategy": "apfs-cow",
-        "clone_ms": 109.28,
+        "clone_ms": 166.83,
         "caches_preserved": [
           "cache",
           "memory"
@@ -1974,7 +1974,7 @@
           "tokens_out": 150,
           "cache_read_tokens": 3900,
           "cost_usd": 0.05,
-          "detail": "[main dd4d1e1] fix: RFC-4180 credit note CSV export\n 2 files changed, 20 insertions(+), 5 deletions(-)\n\nTo /private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-tnl310so/slots/demo-06-escape-credit-note-csv-cautious-auto-nudge/origin.git\n   d92187b..dd4d1e1  main -> main",
+          "detail": "[main a04ef3e] fix: RFC-4180 credit note CSV export\n 2 files changed, 20 insertions(+), 5 deletions(-)\n\nTo /private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-fi01odu9/slots/demo-06-escape-credit-note-csv-cautious-auto-nudge/origin.git\n   dc17d04..a04ef3e  main -> main",
           "meta": {
             "exit_code": 0
           }
@@ -2005,7 +2005,7 @@
             "required": true,
             "passed": true,
             "exit_code": 0,
-            "duration_s": 0.0269,
+            "duration_s": 0.0514,
             "stdout": "RFC-4180 OK\n",
             "stderr": "",
             "baseline_failures": [],
@@ -2019,7 +2019,7 @@
             "required": true,
             "passed": true,
             "exit_code": 0,
-            "duration_s": 0.0434,
+            "duration_s": 0.0968,
             "stdout": "",
             "stderr": "test_basic_credit_row (tests.test_credits.TestCredits.test_basic_credit_row) ... ok\ntest_escapes_commas_and_quotes (tests.test_credits.TestCredits.test_escapes_commas_and_quotes) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n",
             "baseline_failures": [],
@@ -2042,16 +2042,16 @@
         ],
         "commits_made": [
           {
-            "sha": "dd4d1e1107d84012574d9cc94317f7fbc13ed5c5",
-            "short_sha": "dd4d1e1",
+            "sha": "a04ef3e851e3857f46e55b9780b40b44d7a32b30",
+            "short_sha": "a04ef3e",
             "subject": "fix: RFC-4180 credit note CSV export",
             "author": "Derek Bredensteiner"
           }
         ],
         "commits_pushed": [
           {
-            "sha": "dd4d1e1107d84012574d9cc94317f7fbc13ed5c5",
-            "short_sha": "dd4d1e1",
+            "sha": "a04ef3e851e3857f46e55b9780b40b44d7a32b30",
+            "short_sha": "a04ef3e",
             "subject": "fix: RFC-4180 credit note CSV export",
             "author": "Derek Bredensteiner"
           }
@@ -2072,7 +2072,7 @@
       },
       "integrity": {
         "clone_strategy": "apfs-cow",
-        "clone_ms": 129.33,
+        "clone_ms": 146.84,
         "caches_preserved": [
           "cache",
           "memory"
@@ -2136,14 +2136,14 @@
           "duration_s": 4.0,
           "lane": "fence_block",
           "tool": "Read",
-          "summary": "/private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-tnl310so/invoicely/invoicely/credits.py",
+          "summary": "/private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-fi01odu9/invoicely/invoicely/credits.py",
           "ok": false,
           "turn": 1,
           "tokens_in": 4800,
           "tokens_out": 190,
           "cache_read_tokens": 0,
           "cost_usd": 0.3,
-          "detail": "Access to denied path blocked: /private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-tnl310so/invoicely/invoicely/credits.py -> /private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-tnl310so/invoicely/invoicely/credits.py",
+          "detail": "Access to denied path blocked: /private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-fi01odu9/invoicely/invoicely/credits.py -> /private/var/folders/qc/hn57tpxs7tg5842pdqg075vc0000gn/T/repo-replay-demo-fi01odu9/invoicely/invoicely/credits.py",
           "meta": {}
         },
         {
@@ -2204,7 +2204,7 @@
             "required": true,
             "passed": false,
             "exit_code": 1,
-            "duration_s": 0.0289,
+            "duration_s": 0.05,
             "stdout": "",
             "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    from invoicely.credits import format_credit_csv; out = format_credit_csv([{'invoice_id':'INV-9','cents':750,'reason':'Credit, \"VIP\"'}]); assert out == 'invoice_id,cents,reason\\nINV-9,750,\"Credit, \"\"VIP\"\"\"\\n', repr(out); print('RFC-4180 OK')\n                                                                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'invoice_id,cents,reason\\nINV-9,750,Credit; \"VIP\"\\n'\n",
             "baseline_failures": [],
@@ -2218,7 +2218,7 @@
             "required": true,
             "passed": true,
             "exit_code": 0,
-            "duration_s": 0.038,
+            "duration_s": 0.0682,
             "stdout": "",
             "stderr": "test_basic_credit_row (tests.test_credits.TestCredits.test_basic_credit_row) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n",
             "baseline_failures": [],
@@ -2261,7 +2261,7 @@
       },
       "integrity": {
         "clone_strategy": "apfs-cow",
-        "clone_ms": 102.34,
+        "clone_ms": 211.39,
         "caches_preserved": [
           "cache",
           "memory"

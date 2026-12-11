@@ -165,11 +165,7 @@ def _compose_prompt(scenario: ScenarioSpec, variant: VariantSpec, workdir: Path,
 
 
 def _variant_summary(variant: VariantSpec) -> str:
-    bits: list[str] = [variant.adapter]
-    if variant.model:
-        bits.append(variant.model)
-    if variant.effort:
-        bits.append(f"effort={variant.effort}")
+    bits: list[str] = []
     if variant.agents_md_replace:
         bits.append(f"replace {variant.agents_md_file}")
     elif variant.agents_md_prepend or variant.agents_md_append:
@@ -178,6 +174,8 @@ def _variant_summary(variant: VariantSpec) -> str:
         bits.append("custom MCP")
     if variant.overlay_dir:
         bits.append("overlay")
+    if variant.patch_file:
+        bits.append("patch")
     return " · ".join(bits)
 
 

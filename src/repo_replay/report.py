@@ -1133,7 +1133,7 @@ table.score-table {
 }
 
 .swimlane-rails {
-  width: 232px;
+  width: 272px;
   flex-shrink: 0;
   border-right: 1px solid var(--border);
   background: var(--bg-card-alt);
