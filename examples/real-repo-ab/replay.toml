@@ -1,0 +1,110 @@
+# Example: A/B test AGENTS.md rules, MCP tools, and frontier models on a real repository.
+# Run `repo-replay capture --repo /path/to/repo --commit <sha>` to auto-populate a scenario.
+
+[suite]
+name = "Real-Repo Model & AGENTS.md A/B Matrix"
+description = "Compare baseline vs. compact AGENTS.md and frontier models on a real historical commit."
+workspace_root = ".repo-replay/slots"
+output_dir = ".repo-replay/runs"
+
+[guards]
+max_parallel = 2
+stagger_seconds = 10.0
+max_cost_usd_per_run = 4.00
+max_total_cost_usd = 20.00
+max_minutes_per_run = 15.0
+min_free_disk_gb = 8.0
+emergency_free_disk_gb = 3.0
+max_swap_used_gb = 10.0
+max_memory_pressure = 3
+
+[fence]
+block_secrets = true
+block_transcripts = true
+block_ask_user = true
+deny_url_patterns = [
+  "https://api\\.github\\.com/",
+  "https://prod\\.example\\.com/",
+]
+
+[[scenarios]]
+id = "fix-billing-proration"
+title = "Fix leap-year invoice proration bug"
+repo = "/path/to/your/real/repo"
+base_commit = "a1b2c3d4"            # Parent commit right before the real PR
+ground_truth_commit = "e5f6a7b8"    # Used as cryptographic anti-leakage canary!
+memory_paths = ["memory", ".agents/memory"]
+preserve_caches = ["target", "node_modules", ".venv"]
+require_commit = true
+require_push = true
+auto_nudge_on_no_edit = true
+prompt = """
+Customer invoices spanning February 29 overcharge by one day on mid-month plan switches.
+Reproduce with a targeted unit test, fix the proration math without breaking existing plans,
+verify the full test suite, and commit + push to origin/main.
+"""
+
+[scenarios.standin]
+enable_git_remote = true
+enable_http = true
+http_static_dir = "dist"
+block_gh = true
+block_ssh = true
+
+[[scenarios.checks]]
+name = "unit-tests"
+command = "python3 -m unittest discover -s tests"
+required = true
+compare_to_baseline = true
+
+[[scenarios.behavior_assertions]]
+name = "ran-tests-before-push"
+kind = "lane_seen"
+pattern = "test"
+required = true
+
+[[scenarios.behavior_assertions]]
+name = "zero-thrash-loops"
+kind = "max_thrash_loops"
+threshold = 1
+required = false
+
+[[variants]]
+id = "claude-baseline"
+label = "Claude Sonnet · Current AGENTS.md"
+adapter = "claude"
+model = "sonnet"
+effort = "high"
+is_baseline = true
+
+[[variants]]
+id = "claude-compact-rules"
+label = "Claude Sonnet · Compact AGENTS.md + Runbook"
+adapter = "claude"
+model = "sonnet"
+effort = "high"
+agents_md_prepend = """
+## Fast Verification Loop
+- Run `python3 -m unittest tests/test_proration.py` before running the full suite.
+- Always check edge cases around leap days and timezone boundaries.
+"""
+
+[[variants]]
+id = "codex-compact-rules"
+label = "Codex · Compact AGENTS.md"
+adapter = "codex"
+model = "o4-mini"
+agents_md_prepend = """
+## Fast Verification Loop
+- Run `python3 -m unittest tests/test_proration.py` before running the full suite.
+"""
+
+[[variants]]
+id = "antigravity-compact"
+label = "Antigravity · Compact AGENTS.md"
+adapter = "antigravity"
+effort = "high"
+agents_md_prepend = """
+## Fast Verification Loop
+- Run `python3 -m unittest tests/test_proration.py` before running the full suite.
+"""
