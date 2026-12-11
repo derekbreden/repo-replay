@@ -38,7 +38,7 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://derekbreden.github.io/repo-replay/"
+Homepage = "https://repo-replay.derekbreden.com/"
 Repository = "https://github.com/derekbreden/repo-replay"
 Issues = "https://github.com/derekbreden/repo-replay/issues"
 

@@ -2,8 +2,8 @@
 
 A Python 3.11+ CLI and library (stdlib only, no runtime dependencies) that replays past commits from a git repository across different coding agents, models, instruction files, and tool setups in isolated copies, grades each run, and writes a single offline HTML comparison report.
 
-- Project page: https://derekbreden.github.io/repo-replay/
-- Sample report output: https://derekbreden.github.io/repo-replay/demo-report.html
+- Project page: https://repo-replay.derekbreden.com/
+- Sample report output: https://repo-replay.derekbreden.com/demo-report.html
 
 ## What it does
 
