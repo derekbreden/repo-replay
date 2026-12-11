@@ -478,12 +478,11 @@ def run_demo(
         plans = _write_demo_plans(root / "plans", demo_repo)
 
         spec = ReplaySpec(
-            name="invoicely · AGENTS.md, Model & Safety Guard Replay",
+            name="invoicely · sample replay",
             description=(
-                "Real sandboxed execution across 2 historical commits × 4 variants proving "
-                "zero-copy CoW snapshots, future-commit & memory scrubbing, inherited-failure "
-                "baseline diffing, local HTTP/git stand-ins, PreToolUse fencing, Turn-2 auto-nudge, "
-                "and live USD budget aborts."
+                "2 scenarios × 4 scripted variants on a sample Python repository with a past base "
+                "commit, a future canary commit, dated memory notes, a local HTTP rates endpoint, "
+                "and one pre-existing failing test."
             ),
             spec_dir=root,
             workspace_root=root / "slots",
